@@ -155,23 +155,40 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.14); border-radius: 999px; }
 
+        #invoicePrintContainer {
+            display: none;
+        }
+
         @media print {
             body {
                 background: #FFFFFF !important;
                 color: #000000 !important;
                 padding-bottom: 0 !important;
             }
-            header, #mainNavContainer, #floatingCartDock, #toastStack, .no-print {
+            body.printing-invoice > *:not(#invoicePrintContainer) {
                 display: none !important;
             }
-            main {
+            body.printing-invoice #invoicePrintContainer {
+                display: block !important;
+                padding: 24px !important;
+            }
+            body:not(.printing-invoice) header,
+            body:not(.printing-invoice) #mainNavContainer,
+            body:not(.printing-invoice) #floatingCartDock,
+            body:not(.printing-invoice) #toastStack,
+            body:not(.printing-invoice) .no-print,
+            body:not(.printing-invoice) #appLockOverlay,
+            body:not(.printing-invoice) #invoicePrintContainer {
+                display: none !important;
+            }
+            body:not(.printing-invoice) main {
                 max-width: 100% !important;
                 padding: 0 !important;
             }
-            #tab-caja {
+            body:not(.printing-invoice) #tab-caja {
                 display: block !important;
             }
-            .print-only-header {
+            body:not(.printing-invoice) .print-only-header {
                 display: block !important;
             }
             .shadow-apple, .shadow-apple-hover {
@@ -185,6 +202,32 @@
 </head>
 <body class="min-h-screen flex flex-col pb-32 selection:bg-cobalt selection:text-white">
 
+    <!-- ==================== PANTALLA DE BLOQUEO DEL SISTEMA ==================== -->
+    <div id="appLockOverlay" class="fixed inset-0 z-[100] bg-canvas/95 backdrop-blur-xl flex items-center justify-center p-4">
+        <div id="appLockCard" class="bg-surface rounded-2xl border-subtle shadow-2xl max-w-sm w-full p-6 space-y-5 text-center">
+            <div class="space-y-1.5">
+                <div class="w-12 h-12 rounded-2xl bg-cobalt-soft text-cobalt mx-auto flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                </div>
+                <h2 class="text-lg font-bold text-ink">Cosas y cositas</h2>
+                <p class="text-xs text-secondary">Ingresá la contraseña para entrar al sistema</p>
+            </div>
+            <form onsubmit="submitAppLock(event)" class="space-y-3">
+                <input type="password" id="appLockPasswordInput" inputmode="numeric" pattern="[0-9]*" maxlength="6" required autocomplete="off" placeholder="••••••"
+                    class="w-full h-12 px-4 rounded-xl bg-canvas border-subtle text-center text-xl font-bold tracking-[0.4em] text-ink tabular-nums focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/25 focus:border-cobalt transition">
+                <p id="appLockErrorMsg" class="hidden text-xs font-medium text-[#EF4444]">Contraseña incorrecta. Intentá de nuevo.</p>
+                <button type="submit" class="pressable w-full h-11 rounded-xl bg-cobalt hover:bg-cobalt-hover text-white text-sm font-semibold">
+                    Ingresar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== CONTENEDOR PARA PDF DE FACTURA ==================== -->
+    <div id="invoicePrintContainer" class="bg-white text-black max-w-xl mx-auto"></div>
+
     <!-- ==================== ENCABEZADO SUPERIOR FIJO ==================== -->
     <header class="sticky top-0 z-30 bg-canvas/85 backdrop-blur-xl border-b-subtle">
         <div class="max-w-[860px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -193,7 +236,7 @@
             <div class="flex items-center gap-3 min-w-0">
                 <button type="button" onclick="openSecretAppearanceModal()" title="Cosas y cositas"
                     class="pressable w-9 h-9 rounded-xl bg-surface border-subtle shadow-apple flex items-center justify-center shrink-0 overflow-hidden focus:outline-none">
-                    <img id="headerLogoImg" src="data:image/png;base64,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" alt="" class="w-full h-full object-cover">
+                    <img id="headerLogoImg" src="data:image/png;base64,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" alt="" class="w-full h-full object-cover">
                     <span id="headerMonogram" class="text-sm font-bold text-cobalt tracking-tight select-none hidden">C</span>
                 </button>
                 <div class="min-w-0">
@@ -349,6 +392,29 @@
              ========================================================================= -->
         <section id="tab-caja" class="tab-panel hidden space-y-4">
 
+            <!-- Bloqueo con contraseña para ver la venta del día -->
+            <div id="cajaLockGate" class="bg-surface rounded-2xl border-subtle shadow-apple p-8 text-center space-y-4 no-print">
+                <div class="w-11 h-11 rounded-2xl bg-cobalt-soft text-cobalt mx-auto flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-base font-semibold text-ink">Caja del Día protegida</h3>
+                    <p class="text-xs text-secondary">Ingresá la contraseña para ver la venta del día</p>
+                </div>
+                <form onsubmit="submitCajaLock(event)" class="max-w-xs mx-auto space-y-2.5">
+                    <input type="password" id="cajaLockPasswordInput" inputmode="numeric" pattern="[0-9]*" maxlength="6" required autocomplete="off" placeholder="••••••"
+                        class="w-full h-11 px-4 rounded-xl bg-canvas border-subtle text-center text-lg font-bold tracking-[0.4em] text-ink tabular-nums focus:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/25 focus:border-cobalt transition">
+                    <p id="cajaLockErrorMsg" class="hidden text-xs font-medium text-[#EF4444]">Contraseña incorrecta.</p>
+                    <button type="submit" class="pressable w-full h-10 rounded-xl bg-cobalt hover:bg-cobalt-hover text-white text-xs font-semibold">
+                        Ver venta del día
+                    </button>
+                </form>
+            </div>
+
+            <div id="cajaProtectedContent" class="hidden space-y-4">
+
             <!-- Encabezado visible solo al descargar / imprimir PDF -->
             <div class="print-only-header pb-4 mb-4 border-b border-black/20">
                 <h2 id="printStoreTitle" class="text-xl font-bold text-black">Cosas y cositas — Cierre de Caja</h2>
@@ -501,6 +567,8 @@
                 <div id="annulledAuditList" class="space-y-2"></div>
             </div>
 
+            </div><!-- /cajaProtectedContent -->
+
         </section>
 
     </main>
@@ -541,6 +609,23 @@
                         <div class="flex flex-col justify-center text-right">
                             <span class="text-[11px] text-white/60">Vuelto</span>
                             <span id="cashChangeOutput" class="text-base font-bold text-[#10B981] tabular-nums">$ 0</span>
+                        </div>
+                    </div>
+
+                    <!-- Calculadora +8% para Tarjeta -->
+                    <div id="cardSurchargeBox" class="hidden sm:col-span-5 bg-white/10 border border-white/15 rounded-xl p-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-medium text-white/70">Calculadora +8%</span>
+                            <input type="number" id="cardCalcInput" oninput="updateCardCalc()" min="0" placeholder="Monto"
+                                class="w-24 h-7 px-2 rounded-lg bg-white/10 border border-white/15 text-white text-xs font-semibold tabular-nums text-right placeholder:text-white/35 focus:outline-none focus:border-cobalt">
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-white/65 tabular-nums">
+                            <span>Recargo 8%:</span>
+                            <span id="cardSurchargeOutput" class="font-semibold text-amber-300">+ $ 0</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs tabular-nums">
+                            <span class="text-white/80 font-medium">Total +8%:</span>
+                            <span id="cardTotalOutput" class="font-bold text-[#10B981]">$ 0</span>
                         </div>
                     </div>
                 </div>
@@ -827,11 +912,17 @@
                     <span class="block text-xs font-semibold text-secondary mb-1.5">Vista previa del mensaje</span>
                     <pre id="receiptPreviewText" class="whitespace-pre-wrap font-sans text-xs leading-relaxed text-ink bg-canvas p-3.5 rounded-xl border-subtle"></pre>
                 </div>
-                <div class="flex items-center gap-2 pt-1">
+                <div class="flex flex-wrap items-center gap-2 pt-1">
                     <button type="button" onclick="copyReceiptMessage()" class="pressable h-10 px-4 rounded-xl bg-canvas hover:bg-black/[0.06] text-ink text-xs font-semibold flex-1">
                         Copiar texto
                     </button>
-                    <button type="button" onclick="sendReceiptWhatsApp()" class="pressable h-10 px-4 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 flex-1">
+                    <button type="button" onclick="downloadReceiptPDF()" class="pressable h-10 px-4 rounded-xl bg-ink hover:bg-black text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 flex-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/>
+                        </svg>
+                        <span>PDF Factura</span>
+                    </button>
+                    <button type="button" onclick="sendReceiptWhatsApp()" class="pressable h-10 px-4 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 w-full">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/>
                         </svg>
@@ -945,7 +1036,7 @@ Globo metalizado corazón $1000"
         const BAKED_CONFIG = {
             "published": true,
             "storeName": "Cosas y cositas",
-            "logoDataUrl": "data:image/png;base64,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",
+            "logoDataUrl": "data:image/png;base64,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",
             "suegroPhone": "543815223197",
             "pinHash": "f37f3f2b0dc57a86dee4ba6ff855283bb4d2f0dea1c5bd1b708853444c2ffcec"
         };
@@ -1366,6 +1457,7 @@ Globo metalizado corazón $1000"
 
         const PIN_SESSION_TTL = 5 * 60 * 1000; // 5 minutos en milisegundos
 
+        const ACCESS_PASSWORD = '200925';
         const storeName = BAKED_CONFIG.storeName || 'Cosas y cositas';
         const suegroPhone = BAKED_CONFIG.suegroPhone || '';
         const pinHash = BAKED_CONFIG.pinHash || sha256Sync('2026');
@@ -1388,11 +1480,13 @@ Globo metalizado corazón $1000"
             bulkParsed: [],
             pendingPinAction: null,
             pinUnlockedUntil: 0,
+            cajaUnlocked: false,
             cloudConnected: false,
             groupSelectMode: false,
             selectedSaleIdsForReceipt: [],
             editingSaleItems: [],
             currentReceiptText: '',
+            currentReceiptSales: [],
             settings: {
                 accentColor: '#0066FF',
                 lowStockThreshold: 3,
@@ -1400,6 +1494,42 @@ Globo metalizado corazón $1000"
                 categories: [...DEFAULT_CATEGORIES]
             }
         };
+
+        function submitAppLock(e) {
+            e.preventDefault();
+            const input = document.getElementById('appLockPasswordInput');
+            const err = document.getElementById('appLockErrorMsg');
+            const card = document.getElementById('appLockCard');
+            if ((input.value || '').trim() === ACCESS_PASSWORD) {
+                err.classList.add('hidden');
+                document.getElementById('appLockOverlay').classList.add('hidden');
+                sessionStorage.setItem('cyc_app_unlocked', '1');
+            } else {
+                err.classList.remove('hidden');
+                card.classList.remove('shake-error');
+                void card.offsetWidth;
+                card.classList.add('shake-error');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function submitCajaLock(e) {
+            e.preventDefault();
+            const input = document.getElementById('cajaLockPasswordInput');
+            const err = document.getElementById('cajaLockErrorMsg');
+            if ((input.value || '').trim() === ACCESS_PASSWORD) {
+                err.classList.add('hidden');
+                state.cajaUnlocked = true;
+                document.getElementById('cajaLockGate').classList.add('hidden');
+                document.getElementById('cajaProtectedContent').classList.remove('hidden');
+                renderCaja();
+            } else {
+                err.classList.remove('hidden');
+                input.value = '';
+                input.focus();
+            }
+        }
 
         function normalizeText(str) {
             return String(str || '')
@@ -2052,7 +2182,22 @@ Globo metalizado corazón $1000"
             updateNavVisuals();
 
             if (tabName === 'faltantes') renderShortages();
-            if (tabName === 'caja') renderCaja();
+            if (tabName === 'caja') {
+                const lockGate = document.getElementById('cajaLockGate');
+                const content = document.getElementById('cajaProtectedContent');
+                if (state.cajaUnlocked) {
+                    lockGate.classList.add('hidden');
+                    content.classList.remove('hidden');
+                    renderCaja();
+                } else {
+                    lockGate.classList.remove('hidden');
+                    content.classList.add('hidden');
+                    setTimeout(() => {
+                        const inp = document.getElementById('cajaLockPasswordInput');
+                        if (inp) inp.focus();
+                    }, 50);
+                }
+            }
             if (tabName === 'buscador') renderCatalog();
         }
 
@@ -2295,341 +2440,22 @@ Globo metalizado corazón $1000"
             showToast(`"${prod.name}" eliminado`, 'info');
         }
 
-        function populateCategorySelect(selectedValue = '') {
-            const select = document.getElementById('prodCatInput');
-            const cats = getAllowedCategories();
-            const target = cats.includes(selectedValue) ? selectedValue : cats[0];
-            select.innerHTML = cats.map(c => `<option value="${escapeHTML(c)}" ${c === target ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
-        }
-
-        function openProductModal(prefillName = '', editId = null) {
-            const modal = document.getElementById('modalProduct');
-            const title = document.getElementById('productModalTitle');
-            const idField = document.getElementById('editProdId');
-            const nameField = document.getElementById('prodNameInput');
-            const priceField = document.getElementById('prodPriceInput');
-            const stockField = document.getElementById('prodStockInput');
-
-            if (editId) {
-                const prod = state.products.find(p => p.id === editId);
-                if (!prod) return;
-                title.textContent = 'Editar producto';
-                idField.value = prod.id;
-                nameField.value = prod.name;
-                populateCategorySelect(prod.category);
-                priceField.value = prod.price;
-                stockField.value = prod.stock;
-            } else {
-                title.textContent = 'Nuevo producto';
-                idField.value = '';
-                nameField.value = typeof prefillName === 'string' ? prefillName : '';
-                populateCategorySelect(state.selectedCategory !== 'Todos' ? state.selectedCategory : getAllowedCategories()[0]);
-                priceField.value = '';
-                stockField.value = '10';
-            }
-
-            modal.classList.remove('hidden');
-            setTimeout(() => nameField.focus(), 50);
-        }
-
-        function saveProductForm(e) {
-            e.preventDefault();
-            const editId = document.getElementById('editProdId').value;
-            const name = document.getElementById('prodNameInput').value.trim();
-            const category = document.getElementById('prodCatInput').value || getAllowedCategories()[0];
-            const price = Math.max(0, Math.round(Number(document.getElementById('prodPriceInput').value) || 0));
-            const stock = Math.max(0, Math.round(Number(document.getElementById('prodStockInput').value) || 0));
-
-            if (!name) return;
-
-            if (editId) {
-                const idx = state.products.findIndex(p => p.id === editId);
-                if (idx !== -1) {
-                    const updated = { ...state.products[idx], name, category, price, stock };
-                    state.products[idx] = updated;
-                    upsertCloudProduct(updated);
-                    showToast('Producto actualizado', 'success');
-                }
-            } else {
-                const created = {
-                    id: 'prod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                    name,
-                    category,
-                    price,
-                    stock
-                };
-                state.products.unshift(created);
-                upsertCloudProduct(created);
-                showToast('Producto agregado al catálogo', 'success');
-            }
-
-            closeModal('modalProduct');
-            renderCategoryPills();
-            renderCatalog();
-        }
-
         // =========================================================================
-        // 8. IMPORTACIÓN DE PDF Y PEGADO EN LOTE
-        // =========================================================================
-        function openBulkModal() {
-            document.getElementById('bulkRawTextarea').value = '';
-            document.getElementById('pdfCatalogFileInput').value = '';
-            document.getElementById('pdfScanStatusText').textContent = 'O pegá líneas de texto abajo';
-            document.getElementById('bulkPreviewArea').classList.add('hidden');
-            document.getElementById('bulkPreviewBody').innerHTML = '';
-            state.bulkParsed = [];
-            document.getElementById('modalBulk').classList.remove('hidden');
-        }
-
-        function inferCategoryFromHeader(lineText) {
-            const upper = lineText.trim().toUpperCase();
-            if (upper.length < 4 || upper.length > 65 || /\$\s*\d/.test(upper)) return null;
-            if (/^[A-ZÁÉÍÓÚÑ\s,&./-]+$/.test(upper) && upper.split(' ').length <= 6) {
-                return mapToAllowedCategory(lineText, lineText);
-            }
-            return null;
-        }
-
-        async function handlePdfFileUpload(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            const statusEl = document.getElementById('pdfScanStatusText');
-            if (typeof pdfjsLib === 'undefined') {
-                statusEl.textContent = 'No se cargó el lector PDF. Pegá el texto abajo.';
-                return;
-            }
-
-            statusEl.textContent = `Escaneando "${file.name}"...`;
-
-            try {
-                const arrayBuffer = await file.arrayBuffer();
-                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                const reconstructedLines = [];
-
-                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-                    const page = await pdf.getPage(pageNum);
-                    const textContent = await page.getTextContent();
-
-                    const rows = [];
-                    textContent.items.forEach(item => {
-                        const str = (item.str || '').trim();
-                        if (!str) return;
-                        const y = item.transform[5];
-                        const x = item.transform[4];
-
-                        let row = rows.find(r => Math.abs(r.y - y) <= 4);
-                        if (!row) {
-                            row = { y, items: [] };
-                            rows.push(row);
-                        }
-                        row.items.push({ x, str });
-                    });
-
-                    rows.sort((a, b) => b.y - a.y);
-                    rows.forEach(r => {
-                        r.items.sort((a, b) => a.x - b.x);
-                        const line = r.items.map(i => i.str).join(' ').replace(/\s{2,}/g, ' ').trim();
-                        if (line) reconstructedLines.push(line);
-                    });
-                }
-
-                const extractedText = reconstructedLines.join('\n');
-                document.getElementById('bulkRawTextarea').value = extractedText;
-                parseBulkLines();
-
-                statusEl.textContent = `PDF leído (${pdf.numPages} pág.) · ${state.bulkParsed.length} productos detectados`;
-                showToast(`${state.bulkParsed.length} productos escaneados del PDF`, 'success');
-            } catch (err) {
-                console.error('Error leyendo PDF:', err);
-                statusEl.textContent = 'No se pudo leer este PDF. Probá pegando el texto abajo.';
-                showToast('Error al leer el PDF', 'error');
-            }
-        }
-
-        function parseBulkLines() {
-            const raw = document.getElementById('bulkRawTextarea').value || '';
-            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-
-            let currentSectionCategory = null;
-            const parsed = [];
-
-            lines.forEach(line => {
-                if (/^(producto|descripción|descripcion|precio|lista de precios|página|pagina)\b/i.test(line)) {
-                    return;
-                }
-
-                const detectedHeader = inferCategoryFromHeader(line);
-                if (detectedHeader && !/\$\s*\d/.test(line) && !line.includes('|')) {
-                    currentSectionCategory = detectedHeader;
-                    return;
-                }
-
-                let clean = line.replace(/^[-*•\d.)]+\s*/, '').trim();
-                let category = currentSectionCategory || '';
-                let stock = 10;
-                let price = 0;
-
-                if (clean.includes('|')) {
-                    const parts = clean.split('|').map(s => s.trim());
-                    clean = parts[0] || clean;
-                    if (parts[1]) {
-                        const pNum = parseFloat(parts[1].replace(/[^0-9.,]/g, '').replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(',', '.'));
-                        if (!isNaN(pNum)) price = Math.round(pNum);
-                    }
-                    if (parts[2]) {
-                        const sNum = parseInt(parts[2].replace(/[^0-9]/g, ''), 10);
-                        if (!isNaN(sNum)) stock = sNum;
-                    }
-                    if (parts[3]) category = mapToAllowedCategory(parts[3], clean);
-                } else {
-                    const priceMatch = clean.match(/(?:\$\s*(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,]\d{1,2})?|\s+(\d{1,3}(?:\.\d{3})+|\d{3,}))\s*$/);
-                    if (priceMatch) {
-                        const rawNum = priceMatch[1] || priceMatch[2];
-                        let normalized = rawNum;
-                        if (/^\d{1,3}(\.\d{3})+$/.test(rawNum)) {
-                            normalized = rawNum.replace(/\./g, '');
-                        } else if (/^\d{1,3}(,\d{3})+$/.test(rawNum)) {
-                            normalized = rawNum.replace(/,/g, '');
-                        } else {
-                            normalized = rawNum.replace(',', '.');
-                        }
-                        price = Math.round(parseFloat(normalized) || 0);
-                        clean = clean.slice(0, priceMatch.index).trim();
-                    }
-                }
-
-                clean = clean.replace(/[-–—:|]+$/, '').replace(/\.{2,}/g, '').trim();
-                if (!clean || clean.length < 3 || price <= 0) return;
-
-                category = mapToAllowedCategory(category, clean);
-                parsed.push({ name: clean, category, price, stock });
-            });
-
-            if (parsed.length === 0) {
-                showToast('No se detectaron productos con precio válido', 'error');
-                return;
-            }
-
-            state.bulkParsed = parsed;
-            renderBulkPreviewTable();
-        }
-
-        function renderBulkPreviewTable() {
-            const tbody = document.getElementById('bulkPreviewBody');
-            const summary = document.getElementById('bulkSummaryCount');
-            const allowedCats = getAllowedCategories();
-
-            summary.textContent = `${state.bulkParsed.length} ${state.bulkParsed.length === 1 ? 'producto detectado' : 'productos detectados'}`;
-
-            tbody.innerHTML = state.bulkParsed.map((row, idx) => `
-                <tr>
-                    <td class="p-2">
-                        <input type="text" value="${escapeHTML(row.name)}" onchange="updateBulkRow(${idx}, 'name', this.value)"
-                            class="w-full h-8 px-2 rounded-lg bg-canvas border-subtle text-xs font-medium text-ink focus:bg-surface focus:outline-none focus:border-cobalt">
-                    </td>
-                    <td class="p-2">
-                        <select onchange="updateBulkRow(${idx}, 'category', this.value)"
-                            class="w-full h-8 px-2 rounded-lg bg-canvas border-subtle text-xs text-ink focus:bg-surface focus:outline-none focus:border-cobalt">
-                            ${allowedCats.map(c => `<option value="${escapeHTML(c)}" ${c === row.category ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('')}
-                        </select>
-                    </td>
-                    <td class="p-2">
-                        <input type="number" min="0" value="${row.price}" onchange="updateBulkRow(${idx}, 'price', this.value)"
-                            class="w-full h-8 px-2 rounded-lg bg-canvas border-subtle text-xs font-semibold tabular-nums focus:bg-surface focus:outline-none focus:border-cobalt">
-                    </td>
-                    <td class="p-2">
-                        <input type="number" min="0" value="${row.stock}" onchange="updateBulkRow(${idx}, 'stock', this.value)"
-                            class="w-full h-8 px-1.5 rounded-lg bg-canvas border-subtle text-xs text-center tabular-nums focus:bg-surface focus:outline-none focus:border-cobalt">
-                    </td>
-                    <td class="p-2 text-center">
-                        <button type="button" onclick="removeBulkRow(${idx})" class="w-6 h-6 rounded-full hover:bg-red-50 text-secondary hover:text-[#EF4444] text-sm">×</button>
-                    </td>
-                </tr>
-            `).join('');
-
-            document.getElementById('bulkPreviewArea').classList.remove('hidden');
-        }
-
-        function updateBulkRow(idx, field, val) {
-            if (!state.bulkParsed[idx]) return;
-            if (field === 'price' || field === 'stock') {
-                state.bulkParsed[idx][field] = Math.max(0, Math.round(Number(val) || 0));
-            } else {
-                state.bulkParsed[idx][field] = String(val).trim();
-            }
-        }
-
-        function removeBulkRow(idx) {
-            state.bulkParsed.splice(idx, 1);
-            if (state.bulkParsed.length === 0) {
-                document.getElementById('bulkPreviewArea').classList.add('hidden');
-                return;
-            }
-            renderBulkPreviewTable();
-        }
-
-        function confirmBulkImport() {
-            const validRows = state.bulkParsed.filter(r => r.name && r.name.trim().length > 0);
-            if (validRows.length === 0) return;
-
-            const shouldMerge = document.getElementById('bulkMergeExistingChk').checked;
-            let addedCount = 0;
-            let updatedCount = 0;
-            const changedProducts = [];
-
-            validRows.forEach(row => {
-                const targetNameNorm = normalizeText(row.name);
-                const existing = shouldMerge
-                    ? state.products.find(p => normalizeText(p.name) === targetNameNorm)
-                    : null;
-
-                if (existing) {
-                    existing.price = row.price > 0 ? row.price : existing.price;
-                    existing.category = row.category || existing.category;
-                    updatedCount++;
-                    changedProducts.push(existing);
-                } else {
-                    const created = {
-                        id: 'prod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                        name: row.name,
-                        category: row.category || getAllowedCategories()[0],
-                        price: row.price || 0,
-                        stock: typeof row.stock === 'number' ? row.stock : 10
-                    };
-                    state.products.unshift(created);
-                    addedCount++;
-                    changedProducts.push(created);
-                }
-            });
-
-            upsertCloudProductsBatch(changedProducts);
-            closeModal('modalBulk');
-            renderCategoryPills();
-            renderCatalog();
-
-            const msg = updatedCount > 0
-                ? `${addedCount} nuevos · ${updatedCount} actualizados`
-                : `${addedCount} productos agregados al catálogo`;
-            showToast(msg, 'success');
-        }
-
-        // =========================================================================
-        // 9. CARRITO FLOTANTE, DECIMALES, VUELTO INSTANTÁNEO Y COBRO
+        // 8. CARRITO FLOTANTE, VUELTO EN VIVO Y CONFIRMACIÓN DE VENTA
         // =========================================================================
         function addToCart(productId) {
             const prod = state.products.find(p => p.id === productId);
             if (!prod) return;
-            const avail = Number(prod.stock) || 0;
-            if (avail <= 0) {
+            const maxStock = Number(prod.stock) || 0;
+            if (maxStock <= 0) {
                 showToast('Sin stock disponible', 'error');
                 return;
             }
 
             const existing = state.cart.find(c => c.productId === productId);
             if (existing) {
-                if (existing.qty >= avail) {
-                    showToast(`Máximo en stock: ${avail} u.`, 'error');
+                if (existing.qty >= maxStock) {
+                    showToast(`Solo hay ${maxStock} u. en stock`, 'error');
                     return;
                 }
                 existing.qty += 1;
@@ -2637,7 +2463,7 @@ Globo metalizado corazón $1000"
                 state.cart.push({
                     productId: prod.id,
                     name: prod.name,
-                    price: prod.price,
+                    price: Number(prod.price) || 0,
                     qty: 1,
                     isManual: false
                 });
@@ -2654,14 +2480,18 @@ Globo metalizado corazón $1000"
 
             if (delta > 0 && !item.isManual) {
                 const prod = state.products.find(p => p.id === productId);
-                if (prod && item.qty >= (Number(prod.stock) || 0)) {
-                    showToast(`Máximo en stock: ${prod.stock} u.`, 'error');
+                if (prod && item.qty >= Number(prod.stock)) {
+                    showToast(`Límite de stock: ${prod.stock} u.`, 'error');
                     return;
                 }
             }
 
-            item.qty = Number((item.qty + delta).toFixed(3));
-            if (item.qty <= 0) state.cart.splice(idx, 1);
+            const nextQty = Number((item.qty + delta).toFixed(3));
+            if (nextQty <= 0) {
+                state.cart.splice(idx, 1);
+            } else {
+                item.qty = nextQty;
+            }
 
             renderCatalog();
             renderCartDock();
@@ -2675,46 +2505,6 @@ Globo metalizado corazón $1000"
             renderCartDock();
         }
 
-        function updateManualSubtotalPreview() {
-            const price = parseDecimalInput(document.getElementById('manualPriceInput').value);
-            const qty = parseDecimalInput(document.getElementById('manualQtyInput').value);
-            const sub = Math.round(price * qty);
-            const el = document.getElementById('manualSubtotalPreview');
-            if (el) el.textContent = formatARS(sub);
-        }
-
-        function openManualItemModal() {
-            document.getElementById('manualDescInput').value = '';
-            document.getElementById('manualPriceInput').value = '';
-            document.getElementById('manualQtyInput').value = '1';
-            updateManualSubtotalPreview();
-            document.getElementById('modalManualItem').classList.remove('hidden');
-            setTimeout(() => document.getElementById('manualDescInput').focus(), 50);
-        }
-
-        function addManualItemToCart(e) {
-            e.preventDefault();
-            const desc = document.getElementById('manualDescInput').value.trim();
-            const price = Math.max(0, Math.round(parseDecimalInput(document.getElementById('manualPriceInput').value)));
-            const qty = parseDecimalInput(document.getElementById('manualQtyInput').value);
-            if (!desc || price <= 0 || qty <= 0) {
-                showToast('Ingresá descripción, precio y cantidad válidos', 'error');
-                return;
-            }
-
-            state.cart.push({
-                productId: 'manual_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-                name: desc,
-                price,
-                qty: Number(qty.toFixed(3)),
-                isManual: true
-            });
-
-            closeModal('modalManualItem');
-            renderCartDock();
-            showToast(`Sumado: ${formatQtyLabel(qty)} × ${desc}`, 'info');
-        }
-
         function toggleCartDrawer() {
             if (state.cart.length === 0) return;
             state.cartDrawerOpen = !state.cartDrawerOpen;
@@ -2726,8 +2516,12 @@ Globo metalizado corazón $1000"
             renderCartDock();
         }
 
+        function getCartTotal() {
+            return state.cart.reduce((sum, item) => sum + Math.round(item.price * item.qty), 0);
+        }
+
         function calculateCashChange() {
-            const total = Math.round(state.cart.reduce((acc, i) => acc + (i.price * i.qty), 0));
+            const total = getCartTotal();
             const paid = Number(document.getElementById('cashPaidInput').value) || 0;
             const out = document.getElementById('cashChangeOutput');
 
@@ -2738,13 +2532,24 @@ Globo metalizado corazón $1000"
             }
 
             const diff = paid - total;
-            if (diff >= 0) {
+            if (diff < 0) {
+                out.textContent = `Faltan ${formatARS(Math.abs(diff))}`;
+                out.className = 'text-xs font-bold text-amber-400 tabular-nums';
+            } else {
                 out.textContent = formatARS(diff);
                 out.className = 'text-base font-bold text-[#10B981] tabular-nums';
-            } else {
-                out.textContent = 'Faltan ' + formatARS(Math.abs(diff));
-                out.className = 'text-xs font-bold text-amber-400 tabular-nums';
             }
+        }
+
+        function updateCardCalc() {
+            const calcInput = document.getElementById('cardCalcInput');
+            const base = calcInput && calcInput.value !== '' ? (Number(calcInput.value) || 0) : getCartTotal();
+            const surcharge = Math.round(base * 0.08);
+            const totalWithCard = base + surcharge;
+            const surOut = document.getElementById('cardSurchargeOutput');
+            const totOut = document.getElementById('cardTotalOutput');
+            if (surOut) surOut.textContent = `+ ${formatARS(surcharge)}`;
+            if (totOut) totOut.textContent = formatARS(totalWithCard);
         }
 
         function renderCartDock() {
@@ -2753,47 +2558,44 @@ Globo metalizado corazón $1000"
             const arrow = document.getElementById('dockArrowSvg');
             const toggleLabel = document.getElementById('dockToggleLabel');
 
-            const itemCount = state.cart.reduce((acc, i) => acc + i.qty, 0);
-            const total = Math.round(state.cart.reduce((acc, i) => acc + (i.price * i.qty), 0));
-
             if (state.cart.length === 0) {
                 dock.classList.remove('dock-in');
                 dock.classList.add('dock-out');
-                state.cartDrawerOpen = false;
                 drawer.classList.add('hidden');
+                state.cartDrawerOpen = false;
                 return;
             }
 
             dock.classList.remove('dock-out');
             dock.classList.add('dock-in');
 
-            document.getElementById('dockCountBadge').textContent = formatQtyLabel(itemCount);
+            const totalQty = state.cart.reduce((s, c) => s + (Number.isInteger(c.qty) ? c.qty : 1), 0);
+            const baseTotal = getCartTotal();
+            const isCard = state.paymentMethod === 'Tarjeta';
+            const cardSurcharge = isCard ? Math.round(baseTotal * 0.08) : 0;
+            const total = baseTotal + cardSurcharge;
+
+            document.getElementById('dockCountBadge').textContent = totalQty;
             document.getElementById('dockTotalText').textContent = formatARS(total);
             document.getElementById('cartShiftIndicator').textContent = state.activeShift;
 
-            if (state.cartDrawerOpen) {
-                drawer.classList.remove('hidden');
-                arrow.style.transform = 'rotate(180deg)';
-                toggleLabel.textContent = 'Ocultar';
-            } else {
-                drawer.classList.add('hidden');
-                arrow.style.transform = 'rotate(0deg)';
-                toggleLabel.textContent = 'Detalle';
-            }
+            drawer.classList.toggle('hidden', !state.cartDrawerOpen);
+            arrow.style.transform = state.cartDrawerOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+            toggleLabel.textContent = state.cartDrawerOpen ? 'Ocultar' : 'Detalle';
 
             document.getElementById('cartItemsContainer').innerHTML = state.cart.map(item => `
                 <div class="py-2.5 flex items-center justify-between gap-3">
                     <div class="min-w-0 flex-1">
                         <p class="text-xs sm:text-sm font-medium text-white truncate">${escapeHTML(item.name)}</p>
-                        <p class="text-[11px] text-white/55 tabular-nums">${formatQtyLabel(item.qty)} × ${formatARS(item.price)}</p>
+                        <p class="text-[11px] text-white/55 tabular-nums">${formatARS(item.price)} c/u${item.isManual ? ' · Manual' : ''}</p>
                     </div>
                     <div class="flex items-center gap-3 shrink-0">
                         <div class="inline-flex items-center bg-white/10 rounded-lg p-0.5">
-                            <button type="button" onclick="changeCartQty('${item.productId}', -1)" class="w-6 h-6 rounded hover:bg-white/15 text-white font-bold text-xs flex items-center justify-center">−</button>
+                            <button type="button" onclick="changeCartQty('${item.productId}', ${item.isManual && !Number.isInteger(item.qty) ? -0.5 : -1})" class="w-6 h-6 rounded hover:bg-white/15 text-white text-xs font-bold flex items-center justify-center">−</button>
                             <span class="px-2 text-xs font-semibold tabular-nums">${formatQtyLabel(item.qty)}</span>
-                            <button type="button" onclick="changeCartQty('${item.productId}', 1)" class="w-6 h-6 rounded hover:bg-white/15 text-white font-bold text-xs flex items-center justify-center">+</button>
+                            <button type="button" onclick="changeCartQty('${item.productId}', ${item.isManual && !Number.isInteger(item.qty) ? 0.5 : 1})" class="w-6 h-6 rounded hover:bg-white/15 text-white text-xs font-bold flex items-center justify-center">+</button>
                         </div>
-                        <span class="text-xs sm:text-sm font-semibold text-white w-20 text-right tabular-nums">${formatARS(Math.round(item.price * item.qty))}</span>
+                        <span class="text-xs sm:text-sm font-semibold tabular-nums w-20 text-right">${formatARS(item.price * item.qty)}</span>
                     </div>
                 </div>
             `).join('');
@@ -2801,49 +2603,78 @@ Globo metalizado corazón $1000"
             document.querySelectorAll('.pay-choice-btn').forEach(btn => {
                 const active = btn.dataset.pay === state.paymentMethod;
                 btn.className = active
-                    ? 'pay-choice-btn py-2 rounded-xl text-xs font-semibold bg-white text-ink transition'
-                    : 'pay-choice-btn py-2 rounded-xl text-xs font-semibold bg-white/10 text-white/80 hover:bg-white/15 transition';
+                    ? 'pay-choice-btn py-2 rounded-xl text-xs font-semibold transition bg-cobalt text-white'
+                    : 'pay-choice-btn py-2 rounded-xl text-xs font-semibold transition bg-white/10 text-white/75 hover:bg-white/15';
             });
 
-            document.getElementById('cashChangeBox').classList.toggle('hidden', state.paymentMethod !== 'Efectivo');
-            calculateCashChange();
+            const cashBox = document.getElementById('cashChangeBox');
+            cashBox.classList.toggle('hidden', state.paymentMethod !== 'Efectivo');
+            if (state.paymentMethod === 'Efectivo') {
+                calculateCashChange();
+            }
+
+            const cardBox = document.getElementById('cardSurchargeBox');
+            if (cardBox) {
+                cardBox.classList.toggle('hidden', state.paymentMethod !== 'Tarjeta');
+                if (state.paymentMethod === 'Tarjeta') {
+                    const cardInput = document.getElementById('cardCalcInput');
+                    if (cardInput && cardInput.value === '') {
+                        cardInput.value = baseTotal;
+                    }
+                    updateCardCalc();
+                }
+            }
         }
 
         function confirmSale() {
             if (state.cart.length === 0) return;
 
-            const total = Math.round(state.cart.reduce((acc, i) => acc + (i.price * i.qty), 0));
-            const now = new Date();
-            const timeStr = now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+            const baseTotal = getCartTotal();
+            const isCard = state.paymentMethod === 'Tarjeta';
+            const cardSurcharge = isCard ? Math.round(baseTotal * 0.08) : 0;
+            const total = baseTotal + cardSurcharge;
+            const dateISO = getTodayISO();
+            const timeStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+            const ticketNumber = getNextTicketNumber();
 
             state.cart.forEach(item => {
                 if (!item.isManual) {
                     const prod = state.products.find(p => p.id === item.productId);
                     if (prod) {
                         prod.stock = Math.max(0, (Number(prod.stock) || 0) - item.qty);
+                        adjustCloudProductStock(prod.id, -item.qty);
                     }
-                    adjustCloudProductStock(item.productId, -item.qty);
                 }
             });
 
-            const ticketNumber = getNextTicketNumber();
+            const saleItems = state.cart.map(c => ({
+                productId: c.productId,
+                name: c.name,
+                price: c.price,
+                qty: c.qty,
+                isManual: !!c.isManual
+            }));
+            if (isCard && cardSurcharge > 0) {
+                saleItems.push({
+                    productId: 'card_surcharge_8',
+                    name: 'Recargo Tarjeta (+8%)',
+                    price: cardSurcharge,
+                    qty: 1,
+                    isManual: true
+                });
+            }
+
             const saleRecord = {
-                id: 'sale_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                id: 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                 ticketNumber,
-                date: getTodayISO(),
+                date: dateISO,
                 time: timeStr,
-                createdAt: Date.now(),
                 shift: state.activeShift,
                 paymentMethod: state.paymentMethod,
                 total,
-                status: 'active',
-                items: state.cart.map(i => ({
-                    productId: i.productId,
-                    name: i.name,
-                    price: i.price,
-                    qty: i.qty,
-                    isManual: i.isManual
-                }))
+                status: 'completed',
+                createdAt: Date.now(),
+                items: saleItems
             };
 
             state.sales.unshift(saleRecord);
@@ -2851,215 +2682,349 @@ Globo metalizado corazón $1000"
 
             state.cart = [];
             state.cartDrawerOpen = false;
-            state.cajaDate = getTodayISO();
             document.getElementById('cashPaidInput').value = '';
+            const cardCalcInput = document.getElementById('cardCalcInput');
+            if (cardCalcInput) cardCalcInput.value = '';
 
             renderCatalog();
             renderCartDock();
-            showToast(`Ticket #${ticketNumber} cobrado · ${formatARS(total)}`, 'success');
+            if (state.activeTab === 'caja') renderCaja();
+
+            showToast(`Venta #${ticketNumber} registrada · ${formatARS(total)} (${saleRecord.shift})`, 'success');
         }
 
         // =========================================================================
-        // 10. PESTAÑA 2: FALTANTES Y ENVÍO POR WHATSAPP
+        // 9. PESTAÑA 2: FALTANTES + WHATSAPP
         // =========================================================================
         function setShortagePriority(prio) {
             state.shortagePriority = prio;
-            const btnN = document.getElementById('prioChip-Normal');
-            const btnU = document.getElementById('prioChip-Urgente');
+            const nBtn = document.getElementById('prioChip-Normal');
+            const uBtn = document.getElementById('prioChip-Urgente');
 
-            if (prio === 'Urgente') {
-                btnU.className = 'pressable px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#EF4444] text-white shadow-2xs transition';
-                btnN.className = 'pressable px-2.5 py-1.5 rounded-lg text-xs font-semibold text-secondary hover:text-ink transition';
+            if (prio === 'Normal') {
+                nBtn.className = 'pressable px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-surface text-ink shadow-2xs transition';
+                uBtn.className = 'pressable px-2.5 py-1.5 rounded-lg text-xs font-semibold text-secondary hover:text-ink transition';
             } else {
-                btnN.className = 'pressable px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-surface text-ink shadow-2xs transition';
-                btnU.className = 'pressable px-2.5 py-1.5 rounded-lg text-xs font-semibold text-secondary hover:text-ink transition';
+                uBtn.className = 'pressable px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500 text-white shadow-2xs transition';
+                nBtn.className = 'pressable px-2.5 py-1.5 rounded-lg text-xs font-semibold text-secondary hover:text-ink transition';
             }
         }
 
         function addShortageFromForm(e) {
             e.preventDefault();
-            const input = document.getElementById('shortageInput');
+            const nameInput = document.getElementById('shortageInput');
             const qtyInput = document.getElementById('shortageQtyInput');
-            const text = input.value.trim();
-            const qty = Math.max(1, Math.round(Number(qtyInput.value) || 1));
-            if (!text) return;
+            const name = nameInput.value.trim();
+            if (!name) return;
 
-            const newItem = {
-                id: 'sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-                text,
-                qty,
+            const newShortage = {
+                id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                name,
+                qty: Math.max(1, parseInt(qtyInput.value, 10) || 1),
                 priority: state.shortagePriority,
                 shift: state.activeShift,
                 date: getTodayISO(),
-                time: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }),
+                time: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }),
                 createdAt: Date.now()
             };
 
-            state.shortages.unshift(newItem);
-            upsertCloudShortage(newItem);
+            state.shortages.unshift(newShortage);
+            upsertCloudShortage(newShortage);
 
-            input.value = '';
+            nameInput.value = '';
             qtyInput.value = '1';
             setShortagePriority('Normal');
             renderShortages();
-            showToast('Faltante anotado', 'info');
+            showToast(`"${name}" anotado en faltantes`, 'success');
         }
 
-        function deleteShortage(id) {
+        function removeShortage(id) {
             state.shortages = state.shortages.filter(s => s.id !== id);
             removeCloudShortage(id);
             renderShortages();
         }
 
         function renderShortages() {
-            const navBadge = document.getElementById('shortagesNavBadge');
             const count = state.shortages.length;
+            const navBadge = document.getElementById('shortagesNavBadge');
             navBadge.textContent = count;
             navBadge.classList.toggle('hidden', count === 0);
 
             const actionBar = document.getElementById('shortagesActionBar');
-            const listContainer = document.getElementById('shortagesListContainer');
+            const container = document.getElementById('shortagesListContainer');
 
             if (count === 0) {
                 actionBar.classList.add('hidden');
-                listContainer.innerHTML = `
+                container.innerHTML = `
                     <div class="bg-surface rounded-2xl border-subtle shadow-apple p-10 text-center space-y-1.5">
                         <p class="text-sm font-semibold text-ink">No hay faltantes pendientes</p>
-                        <p class="text-xs text-secondary">Cuando alguien pida un artículo que no esté, anotalo arriba para avisar por WhatsApp.</p>
+                        <p class="text-xs text-secondary">Cuando alguien pida algo que no esté en stock, anotalo arriba para avisar por WhatsApp.</p>
                     </div>
                 `;
                 return;
             }
 
-            const urgentCount = state.shortages.filter(s => s.priority === 'Urgente').length;
-            document.getElementById('shortagesSummaryLabel').textContent = urgentCount > 0
-                ? `${count} ${count === 1 ? 'pendiente' : 'pendientes'} (${urgentCount} ${urgentCount === 1 ? 'urgente' : 'urgentes'})`
-                : `${count} ${count === 1 ? 'faltante pendiente' : 'faltantes pendientes'}`;
+            const urgents = state.shortages.filter(s => s.priority === 'Urgente').length;
             actionBar.classList.remove('hidden');
+            document.getElementById('shortagesSummaryLabel').textContent =
+                `${count} pendiente${count === 1 ? '' : 's'}${urgents > 0 ? ` · ${urgents} urgente${urgents === 1 ? '' : 's'}` : ''}`;
 
-            const ordered = [...state.shortages].sort((a, b) => {
-                if (a.priority === 'Urgente' && b.priority !== 'Urgente') return -1;
-                if (a.priority !== 'Urgente' && b.priority === 'Urgente') return 1;
-                return (b.createdAt || 0) - (a.createdAt || 0);
-            });
-
-            listContainer.innerHTML = ordered.map(item => {
+            container.innerHTML = state.shortages.map((item, idx) => {
                 const isUrg = item.priority === 'Urgente';
                 return `
-                    <div class="bg-surface rounded-2xl border-subtle shadow-apple px-4 py-3.5 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isUrg ? 'bg-[#EF4444]' : 'bg-cobalt'}"></span>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="text-sm font-semibold text-ink">${escapeHTML(item.text)}</span>
-                                    <span class="px-2 py-0.5 rounded-full bg-canvas text-[11px] font-semibold text-ink tabular-nums">×${item.qty}</span>
-                                    ${isUrg ? '<span class="px-2 py-0.5 rounded-full bg-red-50 text-[#EF4444] text-[11px] font-semibold">Urgente</span>' : ''}
-                                </div>
-                                <p class="text-[11px] text-secondary mt-0.5">Turno ${escapeHTML(item.shift)} · ${escapeHTML(item.time)}</p>
+                    <article style="animation-delay: ${Math.min(idx * 16, 180)}ms" class="stagger-item bg-surface rounded-2xl border-subtle shadow-apple p-3.5 sm:px-4 flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-sm font-semibold text-ink">${escapeHTML(item.name)}</span>
+                                ${isUrg ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-[#EF4444]">Urgente</span>` : ''}
                             </div>
+                            <p class="text-xs text-secondary tabular-nums">Cantidad: ${item.qty} · Turno ${item.shift} · ${item.time}</p>
                         </div>
-
-                        <button type="button" onclick="deleteShortage('${item.id}')" class="pressable h-8 px-3 rounded-lg bg-canvas hover:bg-[#10B981]/15 hover:text-[#059669] text-secondary text-xs font-semibold shrink-0 transition">
-                            Listo ✓
+                        <button type="button" onclick="removeShortage('${item.id}')" class="pressable h-8 px-3 rounded-lg bg-canvas hover:bg-emerald-50 hover:text-emerald-700 text-xs font-semibold text-secondary transition shrink-0">
+                            Resuelto
                         </button>
-                    </div>
+                    </article>
                 `;
             }).join('');
         }
 
         function buildShortagesMessage() {
-            const ordered = [...state.shortages].sort((a, b) => {
-                if (a.priority === 'Urgente' && b.priority !== 'Urgente') return -1;
-                if (a.priority !== 'Urgente' && b.priority === 'Urgente') return 1;
-                return (b.createdAt || 0) - (a.createdAt || 0);
-            });
-
+            const todayFormatted = new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
             const lines = [
                 `*Faltantes — ${storeName}*`,
-                `Fecha: ${formatReadableDate(getTodayISO())} (Turno ${state.activeShift})`,
-                ``
+                `Fecha: ${todayFormatted} · Turno ${state.activeShift}`,
+                `────────────────────`
             ];
-
-            ordered.forEach(item => {
-                const tag = item.priority === 'Urgente' ? ' [URGENTE]' : '';
-                lines.push(`• ${item.text} (×${item.qty})${tag}`);
+            state.shortages.forEach(s => {
+                const tag = s.priority === 'Urgente' ? ' [URGENTE]' : '';
+                lines.push(`• ${s.qty}x ${s.name}${tag}`);
             });
-
             return lines.join('\n');
         }
 
         function copyShortagesMessage() {
-            if (state.shortages.length === 0) return;
-            navigator.clipboard?.writeText(buildShortagesMessage());
-            showToast('Lista de faltantes copiada', 'success');
+            const msg = buildShortagesMessage();
+            navigator.clipboard.writeText(msg)
+                .then(() => showToast('Lista copiada al portapapeles', 'success'))
+                .catch(() => showToast('No se pudo copiar', 'error'));
         }
 
         function sendShortagesWhatsApp() {
-            if (state.shortages.length === 0) return;
             const text = encodeURIComponent(buildShortagesMessage());
-            const url = suegroPhone
-                ? `https://wa.me/${suegroPhone}?text=${text}`
+            const cleanPhone = String(suegroPhone || '').replace(/\D/g, '');
+            const url = cleanPhone
+                ? `https://wa.me/${cleanPhone}?text=${text}`
                 : `https://wa.me/?text=${text}`;
-            window.open(url, '_blank', 'noopener');
+            window.open(url, '_blank');
         }
 
         // =========================================================================
-        // 11. PESTAÑA 3: CAJA DEL DÍA, EDICIÓN CON PIN, TICKET WHATSAPP Y PDF
+        // 10. PESTAÑA 3: CAJA DEL DÍA, PDF, TICKET WA, AGRUPAR Y EDITAR/ANULAR
         // =========================================================================
-        function selectCajaDate(isoStr) {
-            if (!isoStr) return;
-            state.cajaDate = isoStr;
+        function navigateCajaDate(deltaDays) {
+            const [y, m, d] = state.cajaDate.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            dt.setDate(dt.getDate() + deltaDays);
+            state.cajaDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
             state.expandedSaleId = null;
-            state.groupSelectMode = false;
             state.selectedSaleIdsForReceipt = [];
             renderCaja();
         }
 
-        function navigateCajaDate(offsetDays) {
-            const [y, m, d] = state.cajaDate.split('-').map(Number);
-            const dt = new Date(y, m - 1, d);
-            dt.setDate(dt.getDate() + offsetDays);
-            const nextISO = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-            selectCajaDate(nextISO);
-        }
-
-        function setCajaShiftFilter(sf) {
-            state.cajaShiftFilter = sf;
+        function selectCajaDate(iso) {
+            if (!iso) return;
+            state.cajaDate = iso;
+            state.expandedSaleId = null;
+            state.selectedSaleIdsForReceipt = [];
             renderCaja();
         }
 
-        function toggleSaleDetail(saleId) {
-            state.expandedSaleId = state.expandedSaleId === saleId ? null : saleId;
+        function setCajaShiftFilter(filter) {
+            state.cajaShiftFilter = filter;
+            renderCaja();
+        }
+
+        function toggleExpandSale(id) {
+            state.expandedSaleId = state.expandedSaleId === id ? null : id;
             renderCaja();
         }
 
         function downloadCajaPDF() {
-            const printSubtitle = document.getElementById('printDateSubtitle');
-            if (printSubtitle) {
-                printSubtitle.textContent = `Fecha: ${formatReadableDate(state.cajaDate)} · Emitido el ${new Date().toLocaleDateString('es-AR')} a las ${new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}`;
+            const dateLabel = formatReadableDate(state.cajaDate);
+            const subtitle = document.getElementById('printDateSubtitle');
+            if (subtitle) {
+                subtitle.textContent = `Fecha: ${dateLabel} · Generado el ${new Date().toLocaleDateString('es-AR')} a las ${new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })} hs`;
             }
-            const originalTitle = document.title;
-            document.title = `Cierre Caja ${storeName} - ${state.cajaDate}`;
             window.print();
-            document.title = originalTitle;
         }
 
-        // -------- EDITAR VENTA REGISTRADA (CON PIN) --------
+        function toggleGroupSelectMode() {
+            state.groupSelectMode = !state.groupSelectMode;
+            state.selectedSaleIdsForReceipt = [];
+            renderCaja();
+        }
+
+        function toggleSaleSelectionForReceipt(saleId) {
+            const idx = state.selectedSaleIdsForReceipt.indexOf(saleId);
+            if (idx === -1) {
+                state.selectedSaleIdsForReceipt.push(saleId);
+            } else {
+                state.selectedSaleIdsForReceipt.splice(idx, 1);
+            }
+            renderCaja();
+        }
+
+        function buildReceiptTextForSales(salesArray) {
+            if (!salesArray || salesArray.length === 0) return '';
+            const sorted = [...salesArray].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            const firstSale = sorted[0];
+            const dateLabel = formatReadableDate(firstSale.date || getTodayISO());
+            const tickets = sorted.map(s => `#${s.ticketNumber || String(s.id).slice(-4)}`).join(', ');
+            const isGrouped = sorted.length > 1;
+            const totalSum = sorted.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
+            const payMethods = [...new Set(sorted.map(s => s.paymentMethod || 'Efectivo'))].join(' / ');
+
+            const lines = [
+                `*${storeName.toUpperCase()}*`,
+                isGrouped ? `Comprobante agrupado (${tickets})` : `Ticket ${tickets}`,
+                `Fecha: ${dateLabel}`,
+                `────────────────────`
+            ];
+
+            sorted.forEach(s => {
+                (s.items || []).forEach(it => {
+                    const lineTotal = Math.round((Number(it.price) || 0) * (Number(it.qty) || 0));
+                    lines.push(`${formatQtyLabel(it.qty)} x ${it.name} — ${formatARS(lineTotal)}`);
+                });
+            });
+
+            lines.push(`────────────────────`);
+            lines.push(`Medio de pago: ${payMethods}`);
+            lines.push(`*TOTAL: ${formatARS(totalSum)}*`);
+            lines.push(``);
+            lines.push(`¡Gracias por tu compra!`);
+            return lines.join('\n');
+        }
+
+        function openSingleReceiptModal(saleId) {
+            const sale = state.sales.find(s => s.id === saleId);
+            if (!sale) return;
+            state.currentReceiptSales = [sale];
+            state.currentReceiptText = buildReceiptTextForSales([sale]);
+            document.getElementById('receiptModalSubtitle').textContent = `Ticket #${sale.ticketNumber || String(sale.id).slice(-4)} · ${formatARS(sale.total)}`;
+            document.getElementById('receiptPreviewText').textContent = state.currentReceiptText;
+            document.getElementById('modalReceiptWA').classList.remove('hidden');
+        }
+
+        function openGroupedReceiptModal() {
+            const selected = state.sales.filter(s => state.selectedSaleIdsForReceipt.includes(s.id) && s.status !== 'annulled');
+            if (selected.length === 0) {
+                showToast('Seleccioná al menos una venta', 'error');
+                return;
+            }
+            state.currentReceiptSales = selected;
+            const totalSum = selected.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
+            state.currentReceiptText = buildReceiptTextForSales(selected);
+            document.getElementById('receiptModalSubtitle').textContent = `${selected.length} venta(s) agrupadas · ${formatARS(totalSum)}`;
+            document.getElementById('receiptPreviewText').textContent = state.currentReceiptText;
+            document.getElementById('modalReceiptWA').classList.remove('hidden');
+        }
+
+        function copyReceiptMessage() {
+            if (!state.currentReceiptText) return;
+            navigator.clipboard.writeText(state.currentReceiptText)
+                .then(() => showToast('Comprobante copiado', 'success'))
+                .catch(() => showToast('No se pudo copiar', 'error'));
+        }
+
+        function sendReceiptWhatsApp() {
+            if (!state.currentReceiptText) return;
+            const rawPhone = (document.getElementById('receiptPhoneInput').value || '').replace(/\D/g, '');
+            const text = encodeURIComponent(state.currentReceiptText);
+            const url = rawPhone.length >= 8
+                ? `https://wa.me/${rawPhone}?text=${text}`
+                : `https://wa.me/?text=${text}`;
+            window.open(url, '_blank');
+        }
+
+        function downloadReceiptPDF() {
+            const salesArray = state.currentReceiptSales || [];
+            if (salesArray.length === 0) {
+                showToast('No hay comprobante para imprimir', 'error');
+                return;
+            }
+            const sorted = [...salesArray].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            const firstSale = sorted[0];
+            const dateLabel = formatReadableDate(firstSale.date || getTodayISO());
+            const tickets = sorted.map(s => `#${s.ticketNumber || String(s.id).slice(-4)}`).join(', ');
+            const totalSum = sorted.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
+            const payMethods = [...new Set(sorted.map(s => s.paymentMethod || 'Efectivo'))].join(' / ');
+
+            let itemsRows = '';
+            sorted.forEach(s => {
+                (s.items || []).forEach(it => {
+                    const lineTotal = Math.round((Number(it.price) || 0) * (Number(it.qty) || 0));
+                    itemsRows += `
+                        <tr style="border-bottom: 1px solid #E5E5EA;">
+                            <td style="padding: 8px 4px; font-size: 13px;">${escapeHTML(formatQtyLabel(it.qty))}</td>
+                            <td style="padding: 8px 4px; font-size: 13px;">${escapeHTML(it.name)}</td>
+                            <td style="padding: 8px 4px; font-size: 13px; text-align: right;">${formatARS(it.price)}</td>
+                            <td style="padding: 8px 4px; font-size: 13px; text-align: right; font-weight: 600;">${formatARS(lineTotal)}</td>
+                        </tr>
+                    `;
+                });
+            });
+
+            const container = document.getElementById('invoicePrintContainer');
+            container.innerHTML = `
+                <div style="font-family: Inter, -apple-system, sans-serif; color: #1D1D1F; max-width: 560px; margin: 0 auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1D1D1F; padding-bottom: 14px; margin-bottom: 18px;">
+                        <div>
+                            <h1 style="font-size: 22px; font-weight: 700; margin: 0;">${escapeHTML(storeName)}</h1>
+                            <p style="font-size: 12px; color: #6E6E73; margin: 4px 0 0;">Comprobante de compra</p>
+                        </div>
+                        <div style="text-align: right; font-size: 12px;">
+                            <p style="margin: 0; font-weight: 700;">Ticket ${escapeHTML(tickets)}</p>
+                            <p style="margin: 4px 0 0; color: #6E6E73;">${escapeHTML(dateLabel)}</p>
+                        </div>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid #1D1D1F; font-size: 11px; color: #6E6E73; text-transform: uppercase;">
+                                <th style="text-align: left; padding: 6px 4px;">Cant.</th>
+                                <th style="text-align: left; padding: 6px 4px;">Producto</th>
+                                <th style="text-align: right; padding: 6px 4px;">Unit.</th>
+                                <th style="text-align: right; padding: 6px 4px;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>${itemsRows}</tbody>
+                    </table>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #1D1D1F; padding-top: 12px;">
+                        <span style="font-size: 12px; color: #6E6E73;">Medio de pago: <strong style="color: #1D1D1F;">${escapeHTML(payMethods)}</strong></span>
+                        <span style="font-size: 18px; font-weight: 700;">TOTAL: ${formatARS(totalSum)}</span>
+                    </div>
+                    <p style="text-align: center; font-size: 12px; color: #6E6E73; margin-top: 28px;">¡Gracias por tu compra!</p>
+                </div>
+            `;
+
+            document.body.classList.add('printing-invoice');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('printing-invoice');
+            }, 300);
+        }
+
         function requestEditSale(saleId) {
             const sale = state.sales.find(s => s.id === saleId);
-            if (!sale || sale.status === 'annulled') return;
+            if (!sale) return;
 
             requirePinGuard({
                 title: 'Editar venta · Clave requerida',
-                submitLabel: 'Desbloquear edición',
+                submitLabel: 'Editar venta',
                 submitColorClass: 'bg-cobalt hover:bg-cobalt-hover',
                 contextHtml: `
-                    <div class="flex items-center justify-between">
-                        <span class="font-semibold text-ink">Ticket #${escapeHTML(sale.ticketNumber || '—')} · ${escapeHTML(sale.time)}</span>
-                        <span class="font-bold text-ink tabular-nums">${formatARS(sale.total)}</span>
-                    </div>
-                    <p class="text-secondary">Turno ${escapeHTML(sale.shift)} · ${escapeHTML(sale.paymentMethod)}</p>
-                    <p class="text-[11px] text-secondary">Al guardar se recalcula automáticamente la venta, el turno y la caja del día.</p>
+                    <p class="font-semibold text-ink">Ticket #${sale.ticketNumber || String(sale.id).slice(-4)} · ${formatARS(sale.total)}</p>
+                    <p class="text-secondary">${sale.time} · Turno ${sale.shift} · ${sale.paymentMethod}</p>
                 `,
                 onAuthorized: () => openEditSaleModal(saleId)
             });
@@ -3070,7 +3035,7 @@ Globo metalizado corazón $1000"
             if (!sale) return;
 
             document.getElementById('editSaleIdInput').value = sale.id;
-            document.getElementById('editSaleMetaSubtitle').textContent = `Ticket #${sale.ticketNumber || '—'} · ${sale.time} · Turno ${sale.shift}`;
+            document.getElementById('editSaleMetaSubtitle').textContent = `Ticket #${sale.ticketNumber || String(sale.id).slice(-4)} · ${sale.date} · ${sale.time}`;
             state.editingSaleItems = (sale.items || []).map(it => ({ ...it }));
             renderEditSaleItems();
             document.getElementById('modalEditSale').classList.remove('hidden');
@@ -3078,39 +3043,59 @@ Globo metalizado corazón $1000"
 
         function renderEditSaleItems() {
             const container = document.getElementById('editSaleItemsContainer');
-            container.innerHTML = state.editingSaleItems.map((it, idx) => `
-                <div class="p-3 rounded-xl bg-canvas/70 border-subtle space-y-2">
-                    <p class="text-xs font-semibold text-ink truncate">${escapeHTML(it.name)}</p>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] text-secondary mb-1">Precio unitario ($)</label>
-                            <input type="text" inputmode="decimal" value="${it.price}"
-                                oninput="updateEditingSaleItem(${idx}, 'price', this.value)"
-                                class="w-full h-9 px-2.5 rounded-lg bg-surface border-subtle text-xs font-bold text-ink tabular-nums">
+            if (!container) return;
+
+            let total = 0;
+            container.innerHTML = state.editingSaleItems.map((it, idx) => {
+                const sub = Math.round((Number(it.price) || 0) * (Number(it.qty) || 0));
+                total += sub;
+                return `
+                    <div class="p-3 rounded-xl bg-canvas border-subtle space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <input type="text" value="${escapeHTML(it.name)}" onchange="updateEditingSaleItem(${idx}, 'name', this.value)"
+                                class="flex-1 h-8 px-2.5 rounded-lg bg-surface border-subtle text-xs font-semibold text-ink">
+                            <button type="button" onclick="removeEditingSaleItem(${idx})" class="w-7 h-7 rounded-lg hover:bg-red-50 text-secondary hover:text-[#EF4444] font-bold">×</button>
                         </div>
-                        <div>
-                            <label class="block text-[11px] text-secondary mb-1">Cantidad</label>
-                            <input type="text" inputmode="decimal" value="${String(it.qty).replace('.', ',')}"
-                                oninput="updateEditingSaleItem(${idx}, 'qty', this.value)"
-                                class="w-full h-9 px-2.5 rounded-lg bg-surface border-subtle text-xs font-bold text-ink tabular-nums">
+                        <div class="grid grid-cols-3 gap-2 items-center text-xs">
+                            <div>
+                                <span class="text-[10px] text-secondary block">Cantidad</span>
+                                <input type="text" inputmode="decimal" value="${it.qty}" oninput="updateEditingSaleItem(${idx}, 'qty', this.value)"
+                                    class="w-full h-8 px-2 rounded-lg bg-surface border-subtle font-semibold tabular-nums">
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-secondary block">Precio unit. ($)</span>
+                                <input type="number" value="${it.price}" oninput="updateEditingSaleItem(${idx}, 'price', this.value)"
+                                    class="w-full h-8 px-2 rounded-lg bg-surface border-subtle font-semibold tabular-nums">
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] text-secondary block">Subtotal</span>
+                                <span class="font-bold text-ink tabular-nums">${formatARS(sub)}</span>
+                            </div>
                         </div>
                     </div>
-                </div>
-            `).join('');
-            recalcEditSaleTotal();
+                `;
+            }).join('');
+
+            document.getElementById('editSaleNewTotal').textContent = formatARS(total);
         }
 
-        function updateEditingSaleItem(idx, field, rawVal) {
-            if (!state.editingSaleItems[idx]) return;
-            const parsed = parseDecimalInput(rawVal);
-            if (field === 'price') state.editingSaleItems[idx].price = Math.max(0, Math.round(parsed));
-            if (field === 'qty') state.editingSaleItems[idx].qty = Math.max(0, Number(parsed.toFixed(3)));
-            recalcEditSaleTotal();
+        function updateEditingSaleItem(idx, field, val) {
+            const it = state.editingSaleItems[idx];
+            if (!it) return;
+            if (field === 'name') it.name = val;
+            if (field === 'qty') it.qty = Math.max(0.01, parseDecimalInput(val));
+            if (field === 'price') it.price = Math.max(0, Math.round(Number(val) || 0));
+            const newTotal = state.editingSaleItems.reduce((s, x) => s + Math.round((Number(x.price) || 0) * (Number(x.qty) || 0)), 0);
+            document.getElementById('editSaleNewTotal').textContent = formatARS(newTotal);
         }
 
-        function recalcEditSaleTotal() {
-            const sum = Math.round(state.editingSaleItems.reduce((acc, it) => acc + (it.price * it.qty), 0));
-            document.getElementById('editSaleNewTotal').textContent = formatARS(sum);
+        function removeEditingSaleItem(idx) {
+            if (state.editingSaleItems.length <= 1) {
+                showToast('Si querés borrar toda la venta usá "Anular"', 'error');
+                return;
+            }
+            state.editingSaleItems.splice(idx, 1);
+            renderEditSaleItems();
         }
 
         function saveEditedSale(e) {
@@ -3119,146 +3104,34 @@ Globo metalizado corazón $1000"
             const sale = state.sales.find(s => s.id === saleId);
             if (!sale) return;
 
-            const oldItems = sale.items || [];
-            const newItems = state.editingSaleItems.filter(it => it.qty > 0);
-            if (newItems.length === 0) {
-                showToast('La venta debe tener al menos un ítem con cantidad mayor a 0', 'error');
-                return;
-            }
-
-            // Ajustar stock si cambió la cantidad de un producto del catálogo
-            oldItems.forEach((oldIt, i) => {
-                if (!oldIt.isManual) {
-                    const updatedIt = state.editingSaleItems[i];
-                    const diff = (Number(oldIt.qty) || 0) - (Number(updatedIt && updatedIt.qty) || 0);
-                    if (diff !== 0) {
-                        const prod = state.products.find(p => p.id === oldIt.productId);
-                        if (prod) prod.stock = Math.max(0, (Number(prod.stock) || 0) + diff);
-                        adjustCloudProductStock(oldIt.productId, diff);
-                    }
-                }
-            });
-
-            sale.items = newItems;
-            sale.total = Math.round(newItems.reduce((acc, it) => acc + (it.price * it.qty), 0));
-            sale.editedAt = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+            const newTotal = state.editingSaleItems.reduce((s, x) => s + Math.round((Number(x.price) || 0) * (Number(x.qty) || 0)), 0);
+            sale.items = state.editingSaleItems.map(x => ({ ...x }));
+            sale.total = newTotal;
+            sale.editedAt = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
 
             upsertCloudSale(sale);
             closeModal('modalEditSale');
-            renderCatalog();
             renderCaja();
-            showToast(`Venta actualizada · Nuevo total ${formatARS(sale.total)}`, 'success');
+            showToast(`Venta actualizada · Nuevo total ${formatARS(newTotal)}`, 'success');
         }
 
-        // -------- AGRUPAR VENTAS Y COMPROBANTE POR WHATSAPP --------
-        function toggleGroupSelectMode() {
-            state.groupSelectMode = !state.groupSelectMode;
-            state.selectedSaleIdsForReceipt = [];
-            renderCaja();
-        }
-
-        function toggleSaleSelectionForReceipt(saleId) {
-            const idx = state.selectedSaleIdsForReceipt.indexOf(saleId);
-            if (idx === -1) state.selectedSaleIdsForReceipt.push(saleId);
-            else state.selectedSaleIdsForReceipt.splice(idx, 1);
-            renderCaja();
-        }
-
-        function buildReceiptText(salesList) {
-            if (!salesList || salesList.length === 0) return '';
-            const first = salesList[0];
-            const tickets = salesList.map(s => `#${s.ticketNumber || '—'}`).join(', ');
-            const totalSum = Math.round(salesList.reduce((acc, s) => acc + (Number(s.total) || 0), 0));
-            const lines = [
-                `*Comprobante — ${storeName}*`,
-                `Ticket: ${tickets}`,
-                `Fecha: ${formatReadableDate(first.date)} · Turno ${first.shift}`,
-                ``,
-                `*Detalle de compra:*`
-            ];
-
-            salesList.forEach(s => {
-                (s.items || []).forEach(it => {
-                    const sub = Math.round(it.price * it.qty);
-                    lines.push(`• ${formatQtyLabel(it.qty)} × ${it.name} — ${formatARS(sub)}`);
-                });
-            });
-
-            lines.push(``);
-            lines.push(`*Total: ${formatARS(totalSum)}*`);
-            lines.push(`¡Gracias por tu compra!`);
-            return lines.join('\n');
-        }
-
-        function openSingleSaleReceiptModal(saleId) {
-            const sale = state.sales.find(s => s.id === saleId);
-            if (!sale) return;
-            state.currentReceiptText = buildReceiptText([sale]);
-            document.getElementById('receiptModalSubtitle').textContent = `Ticket #${sale.ticketNumber || '—'} · ${formatARS(sale.total)}`;
-            document.getElementById('receiptPreviewText').textContent = state.currentReceiptText;
-            document.getElementById('receiptPhoneInput').value = '549';
-            document.getElementById('modalReceiptWA').classList.remove('hidden');
-            setTimeout(() => {
-                const inp = document.getElementById('receiptPhoneInput');
-                inp.focus();
-                inp.setSelectionRange(inp.value.length, inp.value.length);
-            }, 60);
-        }
-
-        function openGroupedReceiptModal() {
-            const selected = state.sales.filter(s => state.selectedSaleIdsForReceipt.includes(s.id) && s.status !== 'annulled');
-            if (selected.length === 0) {
-                showToast('Marcá al menos una venta para agrupar', 'error');
-                return;
-            }
-            const totalSum = Math.round(selected.reduce((acc, s) => acc + (Number(s.total) || 0), 0));
-            state.currentReceiptText = buildReceiptText(selected);
-            document.getElementById('receiptModalSubtitle').textContent = `${selected.length} ventas agrupadas · ${formatARS(totalSum)}`;
-            document.getElementById('receiptPreviewText').textContent = state.currentReceiptText;
-            document.getElementById('receiptPhoneInput').value = '549';
-            document.getElementById('modalReceiptWA').classList.remove('hidden');
-            setTimeout(() => {
-                const inp = document.getElementById('receiptPhoneInput');
-                inp.focus();
-                inp.setSelectionRange(inp.value.length, inp.value.length);
-            }, 60);
-        }
-
-        function copyReceiptMessage() {
-            if (!state.currentReceiptText) return;
-            navigator.clipboard?.writeText(state.currentReceiptText);
-            showToast('Comprobante copiado', 'success');
-        }
-
-        function sendReceiptWhatsApp() {
-            if (!state.currentReceiptText) return;
-            const cleanPhone = String(document.getElementById('receiptPhoneInput').value || '').replace(/\D/g, '');
-            const encoded = encodeURIComponent(state.currentReceiptText);
-            const url = cleanPhone.length >= 10
-                ? `https://wa.me/${cleanPhone}?text=${encoded}`
-                : `https://wa.me/?text=${encoded}`;
-            window.open(url, '_blank', 'noopener');
-        }
-
-        // -------- ANULAR VENTA (CON PIN) --------
         function requestAnnulSale(saleId) {
             const sale = state.sales.find(s => s.id === saleId);
             if (!sale || sale.status === 'annulled') return;
 
-            const itemsSummary = (sale.items || []).map(i => `${formatQtyLabel(i.qty)}× ${escapeHTML(i.name)}`).join(', ');
+            const itemsSummary = (sale.items || []).map(i => `${formatQtyLabel(i.qty)}x ${escapeHTML(i.name)}`).join(' · ');
 
             requirePinGuard({
-                title: 'Autorizar anulación de venta',
+                title: 'Anular venta · Clave requerida',
                 submitLabel: 'Confirmar anulación',
                 submitColorClass: 'bg-[#EF4444] hover:bg-red-600',
                 showReason: true,
                 contextHtml: `
                     <div class="flex items-center justify-between">
-                        <span class="font-semibold text-ink">Ticket #${escapeHTML(sale.ticketNumber || '—')} · ${escapeHTML(sale.time)} · Turno ${escapeHTML(sale.shift)}</span>
+                        <span class="font-semibold text-ink">Ticket #${sale.ticketNumber || String(sale.id).slice(-4)} · ${sale.time} · ${sale.shift}</span>
                         <span class="font-bold text-ink tabular-nums">${formatARS(sale.total)}</span>
                     </div>
-                    <p class="text-secondary leading-snug">${itemsSummary}</p>
-                    <p class="text-[11px] text-secondary">Al autorizar se devuelve el stock y la venta pasa al registro de anulaciones.</p>
+                    <p class="text-secondary truncate">${itemsSummary}</p>
                 `,
                 onAuthorized: (reason) => executeAnnulSale(saleId, reason)
             });
@@ -3268,223 +3141,196 @@ Globo metalizado corazón $1000"
             const sale = state.sales.find(s => s.id === saleId);
             if (!sale || sale.status === 'annulled') return;
 
-            (sale.items || []).forEach(item => {
-                if (!item.isManual) {
-                    const prod = state.products.find(p => p.id === item.productId);
+            (sale.items || []).forEach(it => {
+                if (!it.isManual) {
+                    const prod = state.products.find(p => p.id === it.productId);
                     if (prod) {
-                        prod.stock = (Number(prod.stock) || 0) + item.qty;
+                        prod.stock = (Number(prod.stock) || 0) + (Number(it.qty) || 0);
+                        adjustCloudProductStock(prod.id, Number(it.qty) || 0);
                     }
-                    adjustCloudProductStock(item.productId, item.qty);
                 }
             });
 
             sale.status = 'annulled';
-            sale.annulledAt = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-            sale.annulReason = reason || 'Anulación autorizada con clave';
+            sale.annulledAt = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+            sale.annulledDate = getTodayISO();
+            sale.annulledReason = reason || 'Autorizado con clave';
 
             upsertCloudSale(sale);
-            state.expandedSaleId = null;
-
             renderCatalog();
             renderCaja();
-            showToast('Venta anulada con autorización · Stock devuelto', 'info');
+            showToast(`Venta anulada y stock devuelto`, 'info');
         }
 
         function renderCaja() {
             document.getElementById('cajaNativeDate').value = state.cajaDate;
             document.getElementById('cajaReadableDate').textContent = formatReadableDate(state.cajaDate);
 
-            const printSubtitle = document.getElementById('printDateSubtitle');
-            if (printSubtitle) {
-                printSubtitle.textContent = `Fecha: ${formatReadableDate(state.cajaDate)}`;
+            const groupBtn = document.getElementById('toggleGroupModeBtn');
+            const genGroupBtn = document.getElementById('generateGroupedReceiptBtn');
+            if (groupBtn && genGroupBtn) {
+                groupBtn.textContent = state.groupSelectMode ? 'Cancelar selección' : 'Agrupar ticket';
+                groupBtn.className = state.groupSelectMode
+                    ? 'pressable px-2.5 py-1 rounded-lg text-xs font-semibold bg-ink text-white transition'
+                    : 'pressable px-2.5 py-1 rounded-lg text-xs font-semibold bg-cobalt-soft text-cobalt hover:opacity-85 transition';
+                genGroupBtn.classList.toggle('hidden', !state.groupSelectMode);
+                genGroupBtn.textContent = `Comprobante (${state.selectedSaleIdsForReceipt.length})`;
             }
 
-            const pillsContainer = document.getElementById('recentActivityPills');
-            const todayISO = getTodayISO();
-            const recentDatesSet = new Set([todayISO]);
-            state.sales.forEach(s => recentDatesSet.add(s.date));
-            const recentDates = Array.from(recentDatesSet).sort().reverse().slice(0, 7);
+            const dateSet = new Set(state.sales.filter(s => s.status !== 'annulled').map(s => s.date));
+            dateSet.add(getTodayISO());
+            const recentDates = Array.from(dateSet).sort().reverse().slice(0, 7);
 
-            pillsContainer.innerHTML = recentDates.map(dt => {
-                const isSelected = dt === state.cajaDate;
-                const activeDaySales = state.sales.filter(s => s.date === dt && s.status !== 'annulled');
-                const daySum = activeDaySales.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
-                const [yy, mm, dd] = dt.split('-');
-                const shortLabel = dt === todayISO ? 'Hoy' : `${dd}/${mm}`;
-
-                return `
-                    <button type="button" onclick="selectCajaDate('${dt}')"
-                        class="pressable px-3 py-1.5 rounded-xl border text-xs shrink-0 inline-flex items-center gap-1.5 transition ${
-                            isSelected
-                                ? 'bg-ink text-white border-ink font-semibold'
-                                : 'bg-canvas text-secondary hover:text-ink border-transparent font-medium'
-                        }">
-                        <span>${shortLabel}</span>
-                        <span class="tabular-nums ${isSelected ? 'text-white/80' : 'text-secondary/75'}">${formatARS(daySum)}</span>
-                    </button>
-                `;
+            document.getElementById('recentActivityPills').innerHTML = recentDates.map(iso => {
+                const active = iso === state.cajaDate;
+                const dayCount = state.sales.filter(s => s.date === iso && s.status !== 'annulled').length;
+                const cls = active
+                    ? 'bg-ink text-white'
+                    : 'bg-canvas text-secondary hover:text-ink';
+                const shortLabel = iso === getTodayISO() ? 'Hoy' : iso.slice(8, 10) + '/' + iso.slice(5, 7);
+                return `<button type="button" onclick="selectCajaDate('${iso}')" class="pressable px-3 py-1 rounded-full text-xs font-semibold shrink-0 transition ${cls}">${shortLabel}${dayCount > 0 ? ` (${dayCount})` : ''}</button>`;
             }).join('');
 
             const allDaySales = state.sales.filter(s => s.date === state.cajaDate);
             const activeDaySales = allDaySales.filter(s => s.status !== 'annulled');
             const annulledDaySales = allDaySales.filter(s => s.status === 'annulled');
 
+            const dayTotal = activeDaySales.reduce((s, v) => s + (Number(v.total) || 0), 0);
             const morningSales = activeDaySales.filter(s => s.shift === 'Mañana');
             const afternoonSales = activeDaySales.filter(s => s.shift === 'Tarde');
 
-            const totalDay = activeDaySales.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
-            const totalMorning = morningSales.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
-            const totalAfternoon = afternoonSales.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
+            const morningSum = morningSales.reduce((s, v) => s + (Number(v.total) || 0), 0);
+            const afternoonSum = afternoonSales.reduce((s, v) => s + (Number(v.total) || 0), 0);
 
-            document.getElementById('cajaDayTotal').textContent = formatARS(totalDay);
-            document.getElementById('cajaDayCountBadge').textContent = `${activeDaySales.length} ${activeDaySales.length === 1 ? 'venta' : 'ventas'}`;
-
-            document.getElementById('cajaMorningTotal').textContent = formatARS(totalMorning);
-            document.getElementById('cajaMorningCount').textContent = `${morningSales.length} ${morningSales.length === 1 ? 'venta' : 'ventas'}`;
-
-            document.getElementById('cajaAfternoonTotal').textContent = formatARS(totalAfternoon);
-            document.getElementById('cajaAfternoonCount').textContent = `${afternoonSales.length} ${afternoonSales.length === 1 ? 'venta' : 'ventas'}`;
+            document.getElementById('cajaDayTotal').textContent = formatARS(dayTotal);
+            document.getElementById('cajaDayCountBadge').textContent = `${activeDaySales.length} venta${activeDaySales.length === 1 ? '' : 's'}`;
+            document.getElementById('cajaMorningTotal').textContent = formatARS(morningSum);
+            document.getElementById('cajaMorningCount').textContent = `${morningSales.length} venta${morningSales.length === 1 ? '' : 's'}`;
+            document.getElementById('cajaAfternoonTotal').textContent = formatARS(afternoonSum);
+            document.getElementById('cajaAfternoonCount').textContent = `${afternoonSales.length} venta${afternoonSales.length === 1 ? '' : 's'}`;
 
             const cashOps = activeDaySales.filter(s => s.paymentMethod === 'Efectivo');
-            const transOps = activeDaySales.filter(s => s.paymentMethod === 'Transferencia / QR');
+            const transferOps = activeDaySales.filter(s => s.paymentMethod === 'Transferencia / QR');
             const cardOps = activeDaySales.filter(s => s.paymentMethod === 'Tarjeta');
 
-            const cashSum = cashOps.reduce((a, s) => a + s.total, 0);
-            const transSum = transOps.reduce((a, s) => a + s.total, 0);
-            const cardSum = cardOps.reduce((a, s) => a + s.total, 0);
+            const cashSum = cashOps.reduce((s, v) => s + v.total, 0);
+            const transferSum = transferOps.reduce((s, v) => s + v.total, 0);
+            const cardSum = cardOps.reduce((s, v) => s + v.total, 0);
 
-            const pct = val => totalDay > 0 ? Math.round((val / totalDay) * 100) : 0;
-
+            const pct = val => dayTotal > 0 ? Math.round((val / dayTotal) * 100) : 0;
             document.getElementById('barCash').style.width = `${pct(cashSum)}%`;
-            document.getElementById('barTransfer').style.width = `${pct(transSum)}%`;
+            document.getElementById('barTransfer').style.width = `${pct(transferSum)}%`;
             document.getElementById('barCard').style.width = `${pct(cardSum)}%`;
 
             document.getElementById('payCashTotal').textContent = formatARS(cashSum);
             document.getElementById('payCashMeta').textContent = `${cashOps.length} ops · ${pct(cashSum)}%`;
-
-            document.getElementById('payTransferTotal').textContent = formatARS(transSum);
-            document.getElementById('payTransferMeta').textContent = `${transOps.length} ops · ${pct(transSum)}%`;
-
+            document.getElementById('payTransferTotal').textContent = formatARS(transferSum);
+            document.getElementById('payTransferMeta').textContent = `${transferOps.length} ops · ${pct(transferSum)}%`;
             document.getElementById('payCardTotal').textContent = formatARS(cardSum);
             document.getElementById('payCardMeta').textContent = `${cardOps.length} ops · ${pct(cardSum)}%`;
 
             document.querySelectorAll('.sf-btn').forEach(btn => {
                 const active = btn.dataset.sf === state.cajaShiftFilter;
                 btn.className = active
-                    ? 'sf-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-ink text-white transition'
-                    : 'sf-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-canvas text-secondary hover:text-ink transition';
+                    ? 'sf-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-ink text-white'
+                    : 'sf-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition text-secondary hover:text-ink';
             });
 
-            const groupBtn = document.getElementById('toggleGroupModeBtn');
-            const genGroupedBtn = document.getElementById('generateGroupedReceiptBtn');
-            if (groupBtn && genGroupedBtn) {
-                groupBtn.textContent = state.groupSelectMode ? 'Cancelar' : 'Agrupar ticket';
-                genGroupedBtn.classList.toggle('hidden', !state.groupSelectMode);
-                genGroupedBtn.textContent = `Comprobante (${state.selectedSaleIdsForReceipt.length})`;
-            }
+            const filteredSales = state.cajaShiftFilter === 'Todos'
+                ? activeDaySales
+                : activeDaySales.filter(s => s.shift === state.cajaShiftFilter);
 
-            const visibleSales = activeDaySales.filter(s =>
-                state.cajaShiftFilter === 'Todos' || s.shift === state.cajaShiftFilter
-            );
-
-            const timelineEl = document.getElementById('cajaSalesTimeline');
-
-            if (visibleSales.length === 0) {
-                timelineEl.innerHTML = `
-                    <div class="bg-surface rounded-2xl border-subtle shadow-apple p-8 text-center">
+            const timeline = document.getElementById('cajaSalesTimeline');
+            if (filteredSales.length === 0) {
+                timeline.innerHTML = `
+                    <div class="bg-surface rounded-2xl border-subtle shadow-apple p-9 text-center space-y-1">
                         <p class="text-sm font-semibold text-ink">Sin ventas registradas</p>
-                        <p class="text-xs text-secondary mt-1">No hay cobros activos para la fecha y filtro seleccionados.</p>
+                        <p class="text-xs text-secondary">No hay cobros activos para la fecha y turno seleccionados.</p>
                     </div>
                 `;
             } else {
-                timelineEl.innerHTML = visibleSales.map(sale => {
-                    const isExpanded = state.expandedSaleId === sale.id && !state.groupSelectMode;
+                timeline.innerHTML = filteredSales.map(sale => {
+                    const isOpen = state.expandedSaleId === sale.id;
                     const isSelectedForGroup = state.selectedSaleIdsForReceipt.includes(sale.id);
-                    const totalQty = (sale.items || []).reduce((acc, i) => acc + i.qty, 0);
-                    const previewNames = (sale.items || []).map(i => i.name).join(', ');
-                    const ticketTag = sale.ticketNumber ? `#${escapeHTML(sale.ticketNumber)}` : '';
+                    const totalQty = (sale.items || []).reduce((s, i) => s + (Number.isInteger(i.qty) ? i.qty : 1), 0);
+                    const summaryText = (sale.items || []).map(i => `${formatQtyLabel(i.qty)}x ${i.name}`).join(', ');
+                    const ticketNum = sale.ticketNumber || String(sale.id).slice(-4);
 
                     return `
-                        <div class="bg-surface rounded-2xl border-subtle shadow-apple overflow-hidden ${isSelectedForGroup ? 'ring-2 ring-cobalt/40' : ''}">
-                            <button type="button" onclick="${state.groupSelectMode ? `toggleSaleSelectionForReceipt('${sale.id}')` : `toggleSaleDetail('${sale.id}')`}" class="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-canvas/40 transition">
-                                <div class="min-w-0 flex-1 flex items-center gap-3">
-                                    ${state.groupSelectMode ? `
-                                        <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${isSelectedForGroup ? 'bg-cobalt border-cobalt text-white' : 'border-gray-300 bg-surface'}">
-                                            ${isSelectedForGroup ? '✓' : ''}
-                                        </span>
-                                    ` : ''}
-                                    <div class="min-w-0 flex-1 space-y-0.5">
+                        <article class="bg-surface rounded-2xl border-subtle shadow-apple overflow-hidden transition-shadow ${isSelectedForGroup ? 'ring-2 ring-cobalt' : ''}">
+                            <div class="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left">
+                                ${state.groupSelectMode ? `
+                                    <input type="checkbox" ${isSelectedForGroup ? 'checked' : ''} onchange="toggleSaleSelectionForReceipt('${sale.id}')"
+                                        class="w-4 h-4 rounded border-gray-300 text-cobalt focus:ring-cobalt cursor-pointer shrink-0">
+                                ` : ''}
+                                <button type="button" onclick="${state.groupSelectMode ? `toggleSaleSelectionForReceipt('${sale.id}')` : `toggleExpandSale('${sale.id}')`}" class="flex-1 min-w-0 flex items-center justify-between gap-3 text-left hover:opacity-85 transition">
+                                    <div class="min-w-0 flex-1 space-y-1">
                                         <div class="flex items-center gap-2 flex-wrap">
-                                            ${ticketTag ? `<span class="text-[11px] font-bold text-cobalt tabular-nums">${ticketTag}</span>` : ''}
-                                            <span class="text-xs font-bold text-ink tabular-nums">${escapeHTML(sale.time)}</span>
-                                            <span class="px-2 py-0.5 rounded-full bg-canvas text-[11px] font-semibold text-secondary">${escapeHTML(sale.shift)}</span>
-                                            <span class="text-[11px] text-secondary">· ${escapeHTML(sale.paymentMethod)}</span>
-                                            ${sale.editedAt ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px] font-semibold">Editada</span>` : ''}
+                                            <span class="text-xs font-bold text-cobalt tabular-nums">#${escapeHTML(ticketNum)}</span>
+                                            <span class="text-xs font-bold text-ink tabular-nums">${sale.time}</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-canvas text-secondary">${sale.shift}</span>
+                                            <span class="text-[11px] text-secondary">${escapeHTML(sale.paymentMethod)}</span>
                                         </div>
-                                        <p class="text-xs text-secondary truncate">${formatQtyLabel(totalQty)} ${totalQty === 1 ? 'ítem' : 'ítems'} — ${escapeHTML(previewNames)}</p>
+                                        <p class="text-xs text-secondary truncate">${totalQty} ítem${totalQty === 1 ? '' : 's'} · ${escapeHTML(summaryText)}</p>
                                     </div>
-                                </div>
+                                    <div class="flex items-center gap-2.5 shrink-0">
+                                        <span class="text-sm sm:text-base font-bold text-ink tabular-nums">${formatARS(sale.total)}</span>
+                                        <svg class="w-4 h-4 text-secondary transition-transform duration-200 no-print ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+                                    </div>
+                                </button>
+                            </div>
 
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <span class="text-sm sm:text-base font-bold text-ink tabular-nums">${formatARS(sale.total)}</span>
-                                    ${!state.groupSelectMode ? `
-                                        <svg class="w-4 h-4 text-secondary transition-transform duration-200 no-print ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
-                                    ` : ''}
-                                </div>
-                            </button>
-
-                            ${isExpanded ? `
-                                <div class="px-4 pb-4 pt-2 border-t-subtle bg-canvas/40 space-y-3">
-                                    <ul class="space-y-1.5">
+                            ${isOpen ? `
+                                <div class="px-4 pb-3.5 pt-2 border-t-subtle bg-canvas/45 space-y-2.5">
+                                    <div class="space-y-1.5">
                                         ${(sale.items || []).map(it => `
-                                            <li class="flex items-center justify-between text-xs gap-2">
+                                            <div class="flex items-center justify-between text-xs gap-2">
                                                 <span class="text-ink">${formatQtyLabel(it.qty)} × ${escapeHTML(it.name)}</span>
-                                                <span class="font-semibold text-ink tabular-nums shrink-0">${formatARS(Math.round(it.price * it.qty))}</span>
-                                            </li>
+                                                <span class="font-semibold text-ink tabular-nums shrink-0">${formatARS(it.price * it.qty)}</span>
+                                            </div>
                                         `).join('')}
-                                    </ul>
-                                    <div class="flex flex-wrap justify-end gap-2 no-print">
-                                        <button type="button" onclick="openSingleSaleReceiptModal('${sale.id}')" class="pressable px-3 py-1.5 rounded-lg bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#059669] text-xs font-semibold transition">
-                                            Comprobante WhatsApp
+                                    </div>
+                                    <div class="pt-2 border-t-subtle flex flex-wrap items-center justify-between gap-2 no-print">
+                                        <button type="button" onclick="openSingleReceiptModal('${sale.id}')" class="px-2.5 py-1 rounded-lg bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#059669] text-xs font-semibold transition">
+                                            Ticket WhatsApp
                                         </button>
-                                        <button type="button" onclick="requestEditSale('${sale.id}')" class="pressable px-3 py-1.5 rounded-lg bg-cobalt-soft hover:opacity-85 text-cobalt text-xs font-semibold transition">
-                                            Editar
-                                        </button>
-                                        <button type="button" onclick="requestAnnulSale('${sale.id}')" class="pressable px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#EF4444] text-xs font-semibold transition">
-                                            Anular venta
-                                        </button>
+                                        <div class="flex items-center gap-3">
+                                            <button type="button" onclick="requestEditSale('${sale.id}')" class="text-xs font-semibold text-cobalt hover:underline">
+                                                Editar venta
+                                            </button>
+                                            <button type="button" onclick="requestAnnulSale('${sale.id}')" class="text-xs font-semibold text-[#EF4444] hover:underline">
+                                                Anular venta
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             ` : ''}
-                        </div>
+                        </article>
                     `;
                 }).join('');
             }
 
             const auditSection = document.getElementById('annulledAuditSection');
             const auditList = document.getElementById('annulledAuditList');
-            const auditCount = document.getElementById('annulledAuditCount');
-
             if (annulledDaySales.length === 0) {
                 auditSection.classList.add('hidden');
-                auditList.innerHTML = '';
             } else {
                 auditSection.classList.remove('hidden');
-                auditCount.textContent = `${annulledDaySales.length} ${annulledDaySales.length === 1 ? 'anulada' : 'anuladas'}`;
+                document.getElementById('annulledAuditCount').textContent = `${annulledDaySales.length} anulada${annulledDaySales.length === 1 ? '' : 's'}`;
                 auditList.innerHTML = annulledDaySales.map(sale => {
-                    const names = (sale.items || []).map(i => `${formatQtyLabel(i.qty)}× ${escapeHTML(i.name)}`).join(', ');
+                    const summaryText = (sale.items || []).map(i => `${formatQtyLabel(i.qty)}x ${i.name}`).join(', ');
                     return `
-                        <div class="bg-surface/80 rounded-2xl border-subtle px-4 py-3 space-y-1">
-                            <div class="flex items-center justify-between gap-2">
+                        <article class="bg-surface/80 rounded-2xl border-subtle p-3.5 sm:px-4 space-y-1">
+                            <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="px-2 py-0.5 rounded-full bg-red-50 text-[#EF4444] text-[11px] font-semibold">Anulada</span>
-                                    <span class="text-xs font-semibold text-secondary tabular-nums">${escapeHTML(sale.time)} · Turno ${escapeHTML(sale.shift)}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-[#EF4444]">Anulada ${sale.annulledAt || ''}</span>
+                                    <span class="text-xs font-semibold text-secondary line-through tabular-nums">${sale.time} · ${sale.shift}</span>
                                 </div>
-                                <span class="text-xs font-bold text-secondary line-through tabular-nums">${formatARS(sale.total)}</span>
+                                <span class="text-sm font-semibold text-secondary line-through tabular-nums">${formatARS(sale.total)}</span>
                             </div>
-                            <p class="text-xs text-secondary truncate">${names}</p>
-                            <p class="text-[11px] text-secondary/80">Autorizada con clave${sale.annulledAt ? ` a las ${escapeHTML(sale.annulledAt)}` : ''} · Motivo: ${escapeHTML(sale.annulReason || 'Sin especificar')}</p>
-                        </div>
+                            <p class="text-xs text-secondary truncate">${escapeHTML(summaryText)}</p>
+                            ${sale.annulledReason ? `<p class="text-[11px] text-secondary/80">Motivo: ${escapeHTML(sale.annulledReason)}</p>` : ''}
+                        </article>
                     `;
                 }).join('');
             }
@@ -3492,119 +3338,401 @@ Globo metalizado corazón $1000"
 
         function copyDayClosureReport() {
             const activeDaySales = state.sales.filter(s => s.date === state.cajaDate && s.status !== 'annulled');
-            const annulledDaySales = state.sales.filter(s => s.date === state.cajaDate && s.status === 'annulled');
-
-            const mSales = activeDaySales.filter(s => s.shift === 'Mañana');
-            const tSales = activeDaySales.filter(s => s.shift === 'Tarde');
-
-            const totalDay = activeDaySales.reduce((a, s) => a + s.total, 0);
-            const totalM = mSales.reduce((a, s) => a + s.total, 0);
-            const totalT = tSales.reduce((a, s) => a + s.total, 0);
-
-            const cash = activeDaySales.filter(s => s.paymentMethod === 'Efectivo').reduce((a, s) => a + s.total, 0);
-            const trans = activeDaySales.filter(s => s.paymentMethod === 'Transferencia / QR').reduce((a, s) => a + s.total, 0);
-            const card = activeDaySales.filter(s => s.paymentMethod === 'Tarjeta').reduce((a, s) => a + s.total, 0);
+            const annulledCount = state.sales.filter(s => s.date === state.cajaDate && s.status === 'annulled').length;
+            const total = activeDaySales.reduce((s, v) => s + v.total, 0);
+            const mSum = activeDaySales.filter(s => s.shift === 'Mañana').reduce((s, v) => s + v.total, 0);
+            const tSum = activeDaySales.filter(s => s.shift === 'Tarde').reduce((s, v) => s + v.total, 0);
+            const cashSum = activeDaySales.filter(s => s.paymentMethod === 'Efectivo').reduce((s, v) => s + v.total, 0);
+            const trSum = activeDaySales.filter(s => s.paymentMethod === 'Transferencia / QR').reduce((s, v) => s + v.total, 0);
+            const cardSum = activeDaySales.filter(s => s.paymentMethod === 'Tarjeta').reduce((s, v) => s + v.total, 0);
 
             const lines = [
                 `*Cierre de Caja — ${storeName}*`,
                 `Fecha: ${formatReadableDate(state.cajaDate)}`,
-                ``,
-                `*Total del día: ${formatARS(totalDay)}* (${activeDaySales.length} ventas)`,
-                `• Turno Mañana: ${formatARS(totalM)} (${mSales.length} ventas)`,
-                `• Turno Tarde: ${formatARS(totalT)} (${tSales.length} ventas)`,
-                ``,
-                `Medios de pago:`,
-                `• Efectivo: ${formatARS(cash)}`,
-                `• Transf. / QR: ${formatARS(trans)}`,
-                `• Tarjeta: ${formatARS(card)}`
-            ];
+                `────────────────────`,
+                `Turno Mañana: ${formatARS(mSum)}`,
+                `Turno Tarde: ${formatARS(tSum)}`,
+                `────────────────────`,
+                `Efectivo: ${formatARS(cashSum)}`,
+                `Transferencia / QR: ${formatARS(trSum)}`,
+                `Tarjeta: ${formatARS(cardSum)}`,
+                `────────────────────`,
+                `*TOTAL DEL DÍA: ${formatARS(total)}* (${activeDaySales.length} ventas)`,
+                annulledCount > 0 ? `Ventas anuladas (con clave): ${annulledCount}` : ''
+            ].filter(Boolean);
 
-            if (annulledDaySales.length > 0) {
-                lines.push(``);
-                lines.push(`Anuladas con autorización: ${annulledDaySales.length}`);
-            }
-
-            navigator.clipboard?.writeText(lines.join('\n'));
-            showToast('Resumen de cierre copiado', 'success');
+            navigator.clipboard.writeText(lines.join('\n'))
+                .then(() => showToast('Cierre de caja copiado', 'success'))
+                .catch(() => showToast('No se pudo copiar', 'error'));
         }
 
         // =========================================================================
-        // 12. MODALES Y CARGA INICIAL
+        // 11. MODALES: PRODUCTO, COBRO MANUAL Y SUBIR PDF / PEGAR LISTA
         // =========================================================================
         function closeModal(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.add('hidden');
-            if (id === 'modalPinAuth') state.pendingPinAction = null;
+            document.getElementById(id).classList.add('hidden');
         }
 
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') {
-                ['modalPinAuth', 'modalAppearance', 'modalProduct', 'modalManualItem', 'modalEditSale', 'modalReceiptWA', 'modalBulk'].forEach(closeModal);
+        function openProductModal(prefillName = '', editId = null) {
+            const titleEl = document.getElementById('productModalTitle');
+            const idEl = document.getElementById('editProdId');
+            const nameEl = document.getElementById('prodNameInput');
+            const catEl = document.getElementById('prodCatInput');
+            const priceEl = document.getElementById('prodPriceInput');
+            const stockEl = document.getElementById('prodStockInput');
+
+            const cats = getAllowedCategories();
+            catEl.innerHTML = cats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+
+            if (editId) {
+                const prod = state.products.find(p => p.id === editId);
+                if (!prod) return;
+                titleEl.textContent = 'Editar producto';
+                idEl.value = prod.id;
+                nameEl.value = prod.name;
+                catEl.value = cats.includes(prod.category) ? prod.category : cats[0];
+                priceEl.value = prod.price;
+                stockEl.value = prod.stock;
+            } else {
+                titleEl.textContent = 'Nuevo producto';
+                idEl.value = '';
+                nameEl.value = prefillName || '';
+                catEl.value = (state.selectedCategory !== 'Todos' && cats.includes(state.selectedCategory)) ? state.selectedCategory : cats[0];
+                priceEl.value = '';
+                stockEl.value = '10';
             }
-        });
 
-        window.addEventListener('resize', () => {
-            updateShiftVisuals();
-            updateNavVisuals();
-        });
+            document.getElementById('modalProduct').classList.remove('hidden');
+            setTimeout(() => nameEl.focus(), 50);
+        }
 
+        function saveProductForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editProdId').value;
+            const name = document.getElementById('prodNameInput').value.trim();
+            const category = document.getElementById('prodCatInput').value;
+            const price = Math.max(0, Math.round(Number(document.getElementById('prodPriceInput').value) || 0));
+            const stock = Math.max(0, Math.round(Number(document.getElementById('prodStockInput').value) || 0));
+
+            let savedProd = null;
+            if (editId) {
+                const prod = state.products.find(p => p.id === editId);
+                if (prod) {
+                    prod.name = name;
+                    prod.category = category;
+                    prod.price = price;
+                    prod.stock = stock;
+                    savedProd = prod;
+                }
+                showToast('Producto actualizado', 'success');
+            } else {
+                savedProd = {
+                    id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                    name,
+                    category,
+                    price,
+                    stock
+                };
+                state.products.unshift(savedProd);
+                showToast('Producto agregado al catálogo', 'success');
+            }
+
+            if (savedProd) upsertCloudProduct(savedProd);
+            closeModal('modalProduct');
+            renderCategoryPills();
+            renderCatalog();
+        }
+
+        function openManualItemModal() {
+            document.getElementById('manualDescInput').value = '';
+            document.getElementById('manualPriceInput').value = '';
+            document.getElementById('manualQtyInput').value = '1';
+            document.getElementById('manualSubtotalPreview').textContent = '$ 0';
+            document.getElementById('modalManualItem').classList.remove('hidden');
+            setTimeout(() => document.getElementById('manualDescInput').focus(), 50);
+        }
+
+        function updateManualSubtotalPreview() {
+            const price = parseDecimalInput(document.getElementById('manualPriceInput').value);
+            const qty = parseDecimalInput(document.getElementById('manualQtyInput').value);
+            const sub = Math.round(price * qty);
+            document.getElementById('manualSubtotalPreview').textContent = formatARS(sub);
+        }
+
+        function addManualItemToCart(e) {
+            e.preventDefault();
+            const desc = document.getElementById('manualDescInput').value.trim();
+            const price = Math.max(0, parseDecimalInput(document.getElementById('manualPriceInput').value));
+            const qty = parseDecimalInput(document.getElementById('manualQtyInput').value);
+            if (!desc || qty <= 0) {
+                showToast('Revisá la descripción y cantidad', 'error');
+                return;
+            }
+
+            state.cart.push({
+                productId: 'm_' + Date.now(),
+                name: desc,
+                price: Math.round(price),
+                qty: Number(qty.toFixed(3)),
+                isManual: true
+            });
+
+            closeModal('modalManualItem');
+            renderCartDock();
+            showToast(`"${desc}" (${formatQtyLabel(qty)}) sumado al ticket`, 'success');
+        }
+
+        function openBulkModal() {
+            document.getElementById('bulkRawTextarea').value = '';
+            document.getElementById('bulkPreviewArea').classList.add('hidden');
+            const statusText = document.getElementById('pdfScanStatusText');
+            if (statusText) statusText.textContent = 'O pegá líneas de texto abajo';
+            const fileInput = document.getElementById('pdfCatalogFileInput');
+            if (fileInput) fileInput.value = '';
+            state.bulkParsed = [];
+            document.getElementById('modalBulk').classList.remove('hidden');
+        }
+
+        async function handlePdfFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const statusText = document.getElementById('pdfScanStatusText');
+            if (typeof pdfjsLib === 'undefined') {
+                showToast('El lector de PDF no está disponible', 'error');
+                return;
+            }
+
+            statusText.textContent = 'Escaneando PDF...';
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                const extractedLines = [];
+
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const textContent = await page.getTextContent();
+
+                    const linesMap = new Map();
+                    textContent.items.forEach(item => {
+                        const y = Math.round(item.transform[5] / 4) * 4;
+                        if (!linesMap.has(y)) linesMap.set(y, []);
+                        linesMap.get(y).push({ x: item.transform[4], str: item.str });
+                    });
+
+                    const sortedYs = Array.from(linesMap.keys()).sort((a, b) => b - a);
+                    sortedYs.forEach(y => {
+                        const row = linesMap.get(y)
+                            .sort((a, b) => a.x - b.x)
+                            .map(c => c.str)
+                            .join(' ')
+                            .replace(/\s+/g, ' ')
+                            .trim();
+                        if (row.length >= 3) extractedLines.push(row);
+                    });
+                }
+
+                document.getElementById('bulkRawTextarea').value = extractedLines.join('\n');
+                statusText.textContent = `${pdf.numPages} página(s) leída(s). Detectando...`;
+                parseBulkLines();
+                statusText.textContent = `PDF escaneado: ${state.bulkParsed.length} productos detectados`;
+            } catch (err) {
+                console.error('Error leyendo PDF:', err);
+                statusText.textContent = 'Error al leer el PDF';
+                showToast('No se pudo leer el archivo PDF', 'error');
+            }
+        }
+
+        function parsePriceARG(str) {
+            const cleaned = str.replace(/[^0-9.,]/g, '').trim();
+            if (!cleaned) return 0;
+            if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(cleaned)) {
+                return Math.round(parseFloat(cleaned.replace(/\./g, '').replace(',', '.')));
+            }
+            if (/^\d+(,\d{1,2})$/.test(cleaned)) {
+                return Math.round(parseFloat(cleaned.replace(',', '.')));
+            }
+            return Math.round(parseFloat(cleaned.replace(/,/g, '')) || 0);
+        }
+
+        function parseBulkLines() {
+            const raw = document.getElementById('bulkRawTextarea').value || '';
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 2);
+
+            const results = [];
+            lines.forEach((line, idx) => {
+                const priceMatch = line.match(/(?:\$\s*|\b)(\d{1,3}(?:\.\d{3})+|\d{3,6})(?:[,.]\d{1,2})?\s*$/);
+                if (!priceMatch) return;
+
+                const priceVal = parsePriceARG(priceMatch[0]);
+                if (priceVal < 50) return;
+
+                let namePart = line.slice(0, priceMatch.index).trim();
+                namePart = namePart.replace(/[-–—:|•*·]+$/, '').replace(/\s+/g, ' ').trim();
+                if (namePart.length < 3) return;
+                if (/^(total|subtotal|página|pagina|lista|fecha|cantidad|precio|descripci)/i.test(namePart)) return;
+
+                const detectedCat = mapToAllowedCategory('', namePart);
+
+                results.push({
+                    tempId: 'b_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+                    name: namePart,
+                    category: detectedCat,
+                    price: priceVal,
+                    stock: 10
+                });
+            });
+
+            state.bulkParsed = results;
+            renderBulkPreview();
+        }
+
+        function renderBulkPreview() {
+            const area = document.getElementById('bulkPreviewArea');
+            const body = document.getElementById('bulkPreviewBody');
+            const countLabel = document.getElementById('bulkSummaryCount');
+            const allowedCats = getAllowedCategories();
+
+            if (state.bulkParsed.length === 0) {
+                area.classList.add('hidden');
+                showToast('No se detectaron productos con precio al final de la línea', 'error');
+                return;
+            }
+
+            area.classList.remove('hidden');
+            countLabel.textContent = `${state.bulkParsed.length} producto${state.bulkParsed.length === 1 ? '' : 's'} detectado${state.bulkParsed.length === 1 ? '' : 's'}`;
+
+            body.innerHTML = state.bulkParsed.map((row, idx) => `
+                <tr class="hover:bg-canvas/60">
+                    <td class="py-2 px-3">
+                        <input type="text" value="${escapeHTML(row.name)}" onchange="updateBulkField(${idx}, 'name', this.value)" class="w-full px-2 py-1 rounded-lg bg-surface border-subtle text-xs">
+                    </td>
+                    <td class="py-2 px-3">
+                        <select onchange="updateBulkField(${idx}, 'category', this.value)" class="w-full px-2 py-1 rounded-lg bg-surface border-subtle text-xs">
+                            ${allowedCats.map(c => `<option value="${escapeHTML(c)}" ${c === row.category ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="py-2 px-3">
+                        <input type="number" value="${row.price}" onchange="updateBulkField(${idx}, 'price', Number(this.value))" class="w-full px-2 py-1 rounded-lg bg-surface border-subtle text-xs font-semibold tabular-nums">
+                    </td>
+                    <td class="py-2 px-3">
+                        <input type="number" value="${row.stock}" onchange="updateBulkField(${idx}, 'stock', Number(this.value))" class="w-full px-1 py-1 rounded-lg bg-surface border-subtle text-xs text-center tabular-nums">
+                    </td>
+                    <td class="py-2 px-2 text-center">
+                        <button type="button" onclick="removeBulkRow(${idx})" class="text-secondary hover:text-[#EF4444] text-sm font-bold leading-none">×</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateBulkField(idx, field, val) {
+            if (!state.bulkParsed[idx]) return;
+            state.bulkParsed[idx][field] = val;
+        }
+
+        function removeBulkRow(idx) {
+            state.bulkParsed.splice(idx, 1);
+            renderBulkPreview();
+        }
+
+        function confirmBulkImport() {
+            const merge = document.getElementById('bulkMergeExistingChk').checked;
+            let added = 0;
+            let updated = 0;
+            const changedProducts = [];
+
+            state.bulkParsed.forEach(item => {
+                const normName = normalizeText(item.name);
+                const existing = merge
+                    ? state.products.find(p => normalizeText(p.name) === normName)
+                    : null;
+
+                if (existing) {
+                    existing.price = Math.max(0, Math.round(Number(item.price) || 0));
+                    existing.category = item.category;
+                    changedProducts.push(existing);
+                    updated++;
+                } else {
+                    const newProd = {
+                        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        name: item.name.trim(),
+                        category: item.category,
+                        price: Math.max(0, Math.round(Number(item.price) || 0)),
+                        stock: Math.max(0, Math.round(Number(item.stock) || 10))
+                    };
+                    state.products.unshift(newProd);
+                    changedProducts.push(newProd);
+                    added++;
+                }
+            });
+
+            if (changedProducts.length > 0) upsertCloudProductsBatch(changedProducts);
+            closeModal('modalBulk');
+            renderCategoryPills();
+            renderCatalog();
+            showToast(`${added} nuevos, ${updated} actualizados`, 'success');
+        }
+
+        // =========================================================================
+        // 12. ARRANQUE INICIAL
+        // =========================================================================
         function loadInitialState() {
             try {
-                const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-                if (rawSettings) {
-                    const parsedSettings = JSON.parse(rawSettings);
+                const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || 'null');
+                if (savedSettings && typeof savedSettings === 'object') {
                     state.settings = {
                         ...state.settings,
-                        ...parsedSettings,
-                        categories: Array.isArray(parsedSettings.categories) && parsedSettings.categories.length > 0
-                            ? parsedSettings.categories
+                        ...savedSettings,
+                        categories: Array.isArray(savedSettings.categories) && savedSettings.categories.length > 0
+                            ? savedSettings.categories
                             : [...DEFAULT_CATEGORIES]
                     };
                 }
+            } catch (e) {}
 
-                const rawProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
-                if (rawProducts) {
-                    const parsedProducts = JSON.parse(rawProducts);
-                    const { migrated } = migrateProductsCategories(parsedProducts);
+            try {
+                const savedProducts = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS) || 'null');
+                if (Array.isArray(savedProducts) && savedProducts.length > 0) {
+                    const { migrated } = migrateProductsCategories(savedProducts);
                     state.products = migrated;
                 } else {
                     state.products = [...INITIAL_PRODUCTS];
-                    localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(state.products));
                 }
-
-                const rawSales = localStorage.getItem(STORAGE_KEYS.SALES);
-                state.sales = rawSales ? JSON.parse(rawSales) : [];
-
-                const rawShortages = localStorage.getItem(STORAGE_KEYS.SHORTAGES);
-                state.shortages = rawShortages ? JSON.parse(rawShortages) : [];
-
-                const savedShift = localStorage.getItem(STORAGE_KEYS.SHIFT);
-                state.activeShift = (savedShift === 'Mañana' || savedShift === 'Tarde')
-                    ? savedShift
-                    : detectCurrentShift();
-
-                const savedTab = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB);
-                state.activeTab = ['buscador', 'faltantes', 'caja'].includes(savedTab)
-                    ? savedTab
-                    : 'buscador';
             } catch (e) {
                 state.products = [...INITIAL_PRODUCTS];
-                state.sales = [];
-                state.shortages = [];
-                state.activeShift = detectCurrentShift();
             }
+
+            try {
+                const savedSales = JSON.parse(localStorage.getItem(STORAGE_KEYS.SALES) || 'null');
+                state.sales = Array.isArray(savedSales) ? savedSales : [];
+            } catch (e) {
+                state.sales = [];
+            }
+
+            try {
+                const savedShortages = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHORTAGES) || 'null');
+                state.shortages = Array.isArray(savedShortages) ? savedShortages : [];
+            } catch (e) {
+                state.shortages = [];
+            }
+
+            state.activeShift = localStorage.getItem(STORAGE_KEYS.SHIFT) || detectCurrentShift();
+            state.activeTab = localStorage.getItem(STORAGE_KEYS.ACTIVE_TAB) || 'buscador';
         }
 
-        function initApp() {
+        window.addEventListener('DOMContentLoaded', () => {
+            if (sessionStorage.getItem('cyc_app_unlocked') === '1') {
+                const lockOverlay = document.getElementById('appLockOverlay');
+                if (lockOverlay) lockOverlay.classList.add('hidden');
+            }
             loadInitialState();
             applyAccentTheme(state.settings.accentColor);
             initHeader();
             renderCategoryPills();
             renderCatalog();
             renderShortages();
-            renderCaja();
+            renderCartDock();
             switchTab(state.activeTab);
-            setActiveShift(state.activeShift);
 
             requestAnimationFrame(() => {
                 updateShiftVisuals();
@@ -3612,9 +3740,12 @@ Globo metalizado corazón $1000"
             });
 
             initFirebaseSync();
-        }
 
-        window.addEventListener('DOMContentLoaded', initApp);
+            window.addEventListener('resize', () => {
+                updateShiftVisuals();
+                updateNavVisuals();
+            });
+        });
     </script>
 </body>
 </html>
